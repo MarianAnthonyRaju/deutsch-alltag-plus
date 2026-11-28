@@ -1,0 +1,1007 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deutsch Alltag</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#20213e;font:16px system-ui}header{background:#191b40;color:white;padding:28px max(5%,calc((100% - 1000px)/2));}h1{margin:8px 0;font-size:36px}main{max-width:1000px;margin:auto;padding:20px}button,input,select{font:inherit;border:1px solid #d8d2ee;border-radius:12px;padding:12px;background:white;color:inherit}button{cursor:pointer}button:hover,.active{background:#e9ddff}nav,.tools,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}input{flex:1;min-width:150px}.hero{background:#e9e4ff;border-radius:20px;padding:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{background:white;border:1px solid #ddd8ef;border-radius:18px;padding:20px}.tag{font-size:12px;color:#635c80;text-transform:uppercase;letter-spacing:1px}h2{margin:8px 0}p{line-height:1.5}small{color:#635c80}progress{width:100%;accent-color:#7954d6} .primary{background:#6540bd;color:white} .primary:hover{background:#5130a4}#feedback{font-weight:bold}footer{padding:20px;color:#635c80} </style><header><small style="color:#d9caff">SPEAK LIKE A LOCAL · DEUTSCH ALLTAG</small><h1>Deutsch im echten Leben.</h1>Real German. Real conversations. Every day. · Expanded practice edition</header><main><section class="hero"><div id="stats"></div><progress id="progress"></progress><label>Daily goal <select id="goal"><option>5</option><option selected>10</option><option>20</option></select></label></section><nav id="nav"><button data-mode="library">Explore</button><button data-mode="saved">Bookmarks</button><button data-mode="review">Review</button><button data-mode="quiz">Quiz</button></nav><div class="tools"><input id="search" placeholder="Search German or English"><select id="category"><option value="">All topics</option></select><select id="level"><option value="">All difficulties</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></div><label>Audio speed <input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="0.8"></label> <span id="speedLabel">0.8×</span><div class="tools"><select id="voice" aria-label="German voice"><option value="">Default German voice</option></select><button onclick="listenAll()">▶ Listen to results</button><button onclick="stopAudio()">■ Stop</button><label><input type="checkbox" id="repeat"> Repeat each</label></div><p id="count"></p><div id="content" class="grid"></div><footer>Practical German expressions and reusable sentence patterns, not a statistical frequency ranking. Continuous listening plays the first 30 matching entries. Audio uses your device's German speech voice. Progress stays in this browser.</footer></main><script>
+const raw=`Everyday|Basic|Genau|Exactly|Genau, das meine ich.|Exactly, that's what I mean.|Agreement or confirmation; neutral.
+Everyday|Basic|Ach so!|Oh, I see!|Ach so, du meinst morgen!|Oh, I see, you mean tomorrow!|When you suddenly understand something.
+Everyday|Basic|Alles klar!|All right!|Alles klar, bis morgen!|All right, see you tomorrow!|Casual acknowledgment.
+Everyday|Basic|Na ja|Well / oh well|Na ja, es geht.|Well, it's okay.|Hesitation or mild disappointment.
+Everyday|Basic|Stimmt|That's right|Stimmt, du hast recht.|That's right, you're right.|Agreeing with a statement.
+Everyday|Basic|Keine Ahnung|No idea|Keine Ahnung, wo er ist.|No idea where he is.|Common informal answer.
+Everyday|Basic|Auf jeden Fall|Definitely|Ich komme auf jeden Fall.|I'll definitely come.|Strong confirmation.
+Everyday|Basic|Vielleicht|Maybe|Vielleicht komme ich später.|Maybe I'll come later.|Expressing uncertainty.
+Everyday|Basic|Wirklich?|Really?|Hast du wirklich Zeit?|Do you really have time?|Surprise or confirmation.
+Everyday|Basic|Übrigens|By the way|Übrigens, ich bin morgen frei.|By the way, I'm free tomorrow.|Introducing another topic.
+Everyday|Basic|Gerne|Gladly / you're welcome|Ja, gerne!|Yes, gladly!|Accepting an offer or replying to thanks.
+Everyday|Basic|Macht nichts|Never mind|Macht nichts, das passiert.|Never mind, it happens.|Reassuring someone.
+Particles|Intermediate|doch|Yes (contradicting a negative)|Doch, ich habe Zeit.|Yes, I do have time.|Answers a negative question or contradicts a negative statement.
+Particles|Intermediate|mal|Just / a moment|Warte mal!|Wait a second!|Softens many informal requests.
+Particles|Intermediate|halt|Just / simply|Das ist halt so.|That's just how it is.|Signals acceptance of a situation.
+Particles|Intermediate|eben|Just / simply|Dann machen wir es eben morgen.|Then we'll just do it tomorrow.|Signals a natural consequence or resignation.
+Particles|Intermediate|ja|As you know|Das weißt du ja.|You know that, of course.|Marks shared or assumed knowledge.
+Particles|Intermediate|denn|Question-softening particle|Was machst du denn?|So, what are you doing?|Makes questions sound conversational; often not translated.
+Particles|Intermediate|eigentlich|Actually / by the way|Wo wohnst du eigentlich?|Where do you live, by the way?|Introduces a question or contrasts expectation.
+Particles|Intermediate|wohl|Probably|Er ist wohl zu Hause.|He's probably at home.|Expresses an assumption.
+Particles|Intermediate|schon|Reassuring emphasis|Das wird schon klappen.|It'll work out.|Here it expresses confidence, not already.
+Particles|Intermediate|bloß|Just / whatever you do|Pass bloß auf!|Make sure you're careful!|Adds urgency to a warning.
+Slang|Intermediate|Krass!|Wow! / intense!|Das ist echt krass!|That's really intense!|Informal; can be positive or negative.
+Slang|Intermediate|Geil!|Awesome!|Das Konzert war geil.|The concert was awesome.|Very informal; also has a sexual meaning in other contexts.
+Slang|Intermediate|Quatsch!|Nonsense!|Das ist doch Quatsch!|That's nonsense!|Can sound dismissive.
+Slang|Intermediate|Bock haben|Feel like doing something|Hast du Bock auf Pizza?|Do you feel like pizza?|Informal; not for formal writing.
+Slang|Intermediate|Kein Ding|No problem|Kein Ding, ich helfe dir.|No problem, I'll help you.|Casual reassurance.
+Slang|Intermediate|Passt schon|It's fine|Danke, passt schon.|Thanks, it's fine.|Can reassure or politely decline.
+Slang|Intermediate|Na, was geht?|What's up?|Na, was geht bei dir?|Hey, what's up with you?|Very casual greeting among friends.
+Slang|Intermediate|Alter!|Dude!|Alter, das war knapp!|Dude, that was close!|Very informal; may sound rude.
+Shopping|Basic|Was kostet das?|How much is that?|Entschuldigung, was kostet das?|Excuse me, how much is that?|Polite shopping question.
+Shopping|Basic|Ich hätte gern|I'd like|Ich hätte gern einen Kaffee.|I'd like a coffee.|Polite ordering; noun takes accusative.
+Shopping|Basic|Zum Mitnehmen|To go|Einen Kaffee zum Mitnehmen, bitte.|A coffee to go, please.|Ordering takeaway.
+Shopping|Basic|Mit Karte, bitte|By card, please|Ich zahle mit Karte, bitte.|I'll pay by card, please.|At checkout.
+Shopping|Basic|Sonst noch etwas?|Anything else?|Möchten Sie sonst noch etwas?|Would you like anything else?|Common shop assistant question.
+Shopping|Basic|Das war's|That's all|Danke, das war's.|Thanks, that's all.|Casual way to finish an order.
+Travel|Basic|Wo geht's zum Bahnhof?|Which way to the station?|Entschuldigung, wo geht's zum Bahnhof?|Excuse me, which way to the station?|Common spoken direction question.
+Travel|Basic|Umsteigen|Change trains / buses|Muss ich hier umsteigen?|Do I have to change here?|Public transport.
+Travel|Basic|Verspätung|Delay|Der Zug hat Verspätung.|The train is delayed.|Die Verspätung; common travel noun.
+Travel|Basic|Aussteigen|Get off|Ich muss hier aussteigen.|I have to get off here.|Separable verb: Ich steige hier aus.
+Travel|Basic|Wie komme ich dahin?|How do I get there?|Wie komme ich am besten dahin?|What's the best way to get there?|Asking for directions.
+Work|Intermediate|Bescheid geben|Let someone know|Gib mir bitte Bescheid.|Please let me know.|Common in work and daily life.
+Work|Intermediate|Sich melden|Get in touch|Ich melde mich später.|I'll get in touch later.|Reflexive verb.
+Work|Intermediate|Klappt das?|Will that work?|Klappt das bis Freitag?|Will that work by Friday?|Checking feasibility.
+Work|Intermediate|Erledigt|Done|Das ist schon erledigt.|That's already done.|Task status.
+Work|Intermediate|Rückmeldung|Feedback / response|Danke für Ihre Rückmeldung.|Thank you for your response.|Die Rückmeldung; professional and polite.
+Work|Intermediate|Ich kümmere mich darum|I'll take care of it|Keine Sorge, ich kümmere mich darum.|Don't worry, I'll take care of it.|Taking responsibility.
+Work|Intermediate|Im Voraus|In advance|Vielen Dank im Voraus.|Thank you in advance.|Common email phrase.
+Work|Intermediate|Feierabend|End of the working day|Ich mache jetzt Feierabend.|I'm finishing work now.|Der Feierabend; everyday workplace word.
+Feelings|Basic|Schade!|What a pity!|Schade, dass du nicht kommst.|It's a pity you're not coming.|Expressing disappointment.
+Feelings|Basic|Keine Sorge|Don't worry|Keine Sorge, alles ist gut.|Don't worry, everything is fine.|Reassurance.
+Feelings|Basic|Echt jetzt?|Seriously?|Echt jetzt? Das wusste ich nicht.|Seriously? I didn't know that.|Informal surprise.
+Feelings|Basic|Zum Glück|Luckily|Zum Glück bist du da.|Luckily you're here.|Expressing relief.
+Feelings|Intermediate|Das nervt|That's annoying|Das nervt mich wirklich.|That really annoys me.|Informal frustration.
+Feelings|Intermediate|Ich freue mich darauf|I'm looking forward to it|Ich freue mich auf das Wochenende.|I'm looking forward to the weekend.|Sich freuen auf + accusative for future events.
+Idioms|Advanced|Ich verstehe nur Bahnhof|I don't understand a thing|Bei der Erklärung verstehe ich nur Bahnhof.|I don't understand the explanation at all.|Informal idiom, not literal.
+Idioms|Advanced|Daumen drücken|Keep your fingers crossed|Ich drücke dir die Daumen.|I'll keep my fingers crossed for you.|Wishing someone luck.
+Idioms|Advanced|Ins Fettnäpfchen treten|Put your foot in it|Er ist ins Fettnäpfchen getreten.|He put his foot in it.|Making a social blunder.
+Idioms|Advanced|Den Nagel auf den Kopf treffen|Hit the nail on the head|Damit triffst du den Nagel auf den Kopf.|You've hit the nail on the head with that.|Describing something exactly right.
+Idioms|Advanced|Die Nase voll haben|Be fed up|Ich habe die Nase voll davon.|I'm fed up with it.|Informal frustration.
+Idioms|Advanced|Um den heißen Brei herumreden|Beat around the bush|Rede nicht um den heißen Brei herum.|Don't beat around the bush.|Avoiding the main point.
+Politeness|Basic|Darf ich?|May I?|Darf ich mich hier hinsetzen?|May I sit here?|Polite permission.
+Politeness|Basic|Könnten Sie mir helfen?|Could you help me?|Entschuldigung, könnten Sie mir helfen?|Excuse me, could you help me?|Formal Sie; polite request.
+Politeness|Basic|Tut mir leid|I'm sorry|Tut mir leid, ich bin zu spät.|I'm sorry, I'm late.|Apology.
+Politeness|Basic|Wie bitte?|Pardon?|Wie bitte? Ich habe Sie nicht verstanden.|Pardon? I didn't understand you.|Polite request to repeat.
+Politeness|Basic|Guten Appetit!|Enjoy your meal!|Guten Appetit euch allen!|Enjoy your meal, everyone!|Before eating.
+Politeness|Basic|Schönen Tag noch!|Have a nice day!|Danke, schönen Tag noch!|Thanks, have a nice day!|Common farewell in shops.
+Conversation|Basic|Wie geht's?|How are you?|Hallo, wie geht's dir?|Hello, how are you?|Informal; contraction of geht es.
+Conversation|Basic|Bis gleich|See you shortly|Okay, bis gleich!|Okay, see you shortly!|When meeting again very soon.
+Conversation|Basic|Was meinst du?|What do you think?|Was meinst du dazu?|What do you think about that?|Asking an informal opinion.
+Conversation|Intermediate|Kommt drauf an|It depends|Kommt drauf an, wie viel Zeit wir haben.|It depends on how much time we have.|Spoken contraction of darauf.
+Conversation|Intermediate|Hab's verstanden|I've got it|Okay, hab's verstanden.|Okay, I've got it.|Spoken omission of ich and contraction of es.
+Conversation|Intermediate|Lass uns|Let's|Lass uns nach Hause gehen.|Let's go home.|Informal suggestion to one person.
+Conversation|Intermediate|Na dann|Well then|Na dann, bis später!|Well then, see you later!|Transition or ending a conversation.
+Conversation|Intermediate|Wie auch immer|Anyway|Wie auch immer, wir müssen los.|Anyway, we have to go.|Moving on from a topic.
+Everyday|Intermediate|Ach was!|No way! / Nonsense!|Ach was!|No way! / Nonsense!|Informal surprise or disagreement.
+Everyday|Intermediate|Na klar!|Of course!|Na klar!|Of course!|Casual agreement.
+Everyday|Intermediate|Aber sicher!|Certainly!|Aber sicher!|Certainly!|Emphatic reassurance.
+Everyday|Intermediate|Nicht schlecht!|Not bad!|Nicht schlecht!|Not bad!|Approval or admiration.
+Everyday|Intermediate|Im Ernst?|Seriously?|Im Ernst?|Seriously?|Checking whether someone is serious.
+Everyday|Intermediate|Macht nichts.|Never mind.|Macht nichts.|Never mind.|Reassuring someone after a mistake.
+Everyday|Intermediate|Schon gut.|It's all right.|Schon gut.|It's all right.|Reassurance or ending an apology.
+Everyday|Intermediate|Kein Ding!|No problem!|Kein Ding!|No problem!|Informal reassurance.
+Everyday|Intermediate|Passt schon.|It's fine.|Passt schon.|It's fine.|Informal acceptance.
+Everyday|Intermediate|Mal sehen.|We'll see.|Mal sehen.|We'll see.|Leaving a decision open.
+Everyday|Intermediate|Warte mal.|Wait a moment.|Warte mal.|Wait a moment.|Informal request.
+Everyday|Intermediate|Moment mal!|Hold on!|Moment mal!|Hold on!|Interrupting or expressing surprise.
+Everyday|Intermediate|Sag mal!|Tell me / Hey!|Sag mal!|Tell me / Hey!|Informal way to introduce a question.
+Everyday|Intermediate|Hör mal!|Listen!|Hör mal!|Listen!|Informal attention getter.
+Everyday|Intermediate|Guck mal!|Look!|Guck mal!|Look!|Colloquial attention getter.
+Everyday|Intermediate|Schau mal!|Look!|Schau mal!|Look!|Informal attention getter.
+Everyday|Intermediate|Na und?|So what?|Na und?|So what?|Can sound dismissive.
+Everyday|Intermediate|Von wegen!|As if!|Von wegen!|As if!|Informal contradiction.
+Everyday|Intermediate|Mist!|Darn!|Mist!|Darn!|Mild expression of frustration.
+Everyday|Intermediate|Mensch!|Man! / Come on!|Mensch!|Man! / Come on!|Informal surprise or frustration.
+Everyday|Intermediate|Tja.|Well.|Tja.|Well.|Resignation or uncertainty.
+Everyday|Intermediate|Puh!|Phew!|Puh!|Phew!|Relief or exhaustion.
+Everyday|Intermediate|Auweia!|Oh dear!|Auweia!|Oh dear!|Concern or dismay.
+Everyday|Intermediate|Oh Mann!|Oh man!|Oh Mann!|Oh man!|Informal frustration or surprise.
+Everyday|Intermediate|Zum Glück!|Luckily!|Zum Glück!|Luckily!|Relief.
+Everyday|Intermediate|Gott sei Dank!|Thank goodness!|Gott sei Dank!|Thank goodness!|Relief.
+Everyday|Intermediate|Leider nicht.|Unfortunately not.|Leider nicht.|Unfortunately not.|Polite negative answer.
+Everyday|Intermediate|Noch nicht.|Not yet.|Noch nicht.|Not yet.|Indicates something has not happened.
+Everyday|Intermediate|Nicht mehr.|No longer.|Nicht mehr.|No longer.|Indicates a change.
+Everyday|Intermediate|Immer noch.|Still.|Immer noch.|Still.|Indicates continuation.
+Everyday|Intermediate|Ab und zu.|Now and then.|Ab und zu.|Now and then.|Occasional frequency.
+Everyday|Intermediate|Hin und wieder.|Every now and then.|Hin und wieder.|Every now and then.|Occasional frequency.
+Everyday|Intermediate|Auf keinen Fall!|No way!|Auf keinen Fall!|No way!|Strong refusal.
+Everyday|Intermediate|Unter Umständen.|Possibly.|Unter Umständen.|Possibly.|Conditional possibility.
+Everyday|Intermediate|Meinetwegen.|Fine by me.|Meinetwegen.|Fine by me.|Can indicate indifference.
+Everyday|Intermediate|Von mir aus.|As far as I'm concerned, sure.|Von mir aus.|As far as I'm concerned, sure.|Informal permission or acceptance.
+Everyday|Intermediate|Ganz genau.|Exactly right.|Ganz genau.|Exactly right.|Strong agreement.
+Everyday|Intermediate|Nicht unbedingt.|Not necessarily.|Nicht unbedingt.|Not necessarily.|Qualified disagreement.
+Everyday|Intermediate|So ungefähr.|More or less.|So ungefähr.|More or less.|Approximation.
+Everyday|Intermediate|Das reicht.|That's enough.|Das reicht.|That's enough.|Indicates sufficiency.
+Everyday|Intermediate|Das klappt.|That will work.|Das klappt.|That will work.|Confidence in a plan.
+Everyday|Intermediate|Das geht nicht.|That won't work.|Das geht nicht.|That won't work.|Impossibility or refusal.
+Everyday|Intermediate|Das macht Sinn.|That makes sense.|Das macht Sinn.|That makes sense.|Common conversational expression.
+Everyday|Intermediate|Das ist mir egal.|I don't mind / I don't care.|Das ist mir egal.|I don't mind / I don't care.|May sound dismissive depending on tone.
+Everyday|Intermediate|Ich bin dabei.|I'm in.|Ich bin dabei.|I'm in.|Accepting an invitation.
+Everyday|Intermediate|Ich bin dran.|It's my turn.|Ich bin dran.|It's my turn.|Taking a turn.
+Everyday|Intermediate|Du bist dran.|It's your turn.|Du bist dran.|It's your turn.|Informal.
+Everyday|Intermediate|Ich muss los.|I have to go.|Ich muss los.|I have to go.|Common farewell.
+Everyday|Intermediate|Bis dann!|See you then!|Bis dann!|See you then!|Casual farewell.
+Everyday|Intermediate|Bis später!|See you later!|Bis später!|See you later!|Casual farewell.
+Everyday|Intermediate|Mach's gut!|Take care!|Mach's gut!|Take care!|Informal farewell.
+Everyday|Intermediate|Gute Besserung!|Get well soon!|Gute Besserung!|Get well soon!|Wishing recovery.
+Everyday|Intermediate|Viel Erfolg!|Good luck!|Viel Erfolg!|Good luck!|Wishing success.
+Everyday|Intermediate|Viel Spaß!|Have fun!|Viel Spaß!|Have fun!|Wishing enjoyment.
+Everyday|Intermediate|Keine Sorge!|Don't worry!|Keine Sorge!|Don't worry!|Reassurance.
+Everyday|Intermediate|Lass dir Zeit.|Take your time.|Lass dir Zeit.|Take your time.|Informal reassurance.
+Everyday|Intermediate|Mach dir keinen Kopf.|Don't worry about it.|Mach dir keinen Kopf.|Don't worry about it.|Informal reassurance.
+Everyday|Intermediate|Ich melde mich.|I'll get in touch.|Ich melde mich.|I'll get in touch.|Promising contact.
+Everyday|Intermediate|Gib mir Bescheid.|Let me know.|Gib mir Bescheid.|Let me know.|Informal request.
+Everyday|Intermediate|Halten Sie mich auf dem Laufenden.|Keep me updated.|Halten Sie mich auf dem Laufenden.|Keep me updated.|Formal request.
+Everyday|Intermediate|Ich bin unterwegs.|I'm on my way.|Ich bin unterwegs.|I'm on my way.|Travel or meeting context.
+Everyday|Intermediate|Ich komme gleich.|I'll be right there.|Ich komme gleich.|I'll be right there.|Near future.
+Everyday|Intermediate|Ich habe mich verlaufen.|I'm lost.|Ich habe mich verlaufen.|I'm lost.|When walking in an unfamiliar place.
+Everyday|Intermediate|Wie schade!|What a pity!|Wie schade!|What a pity!|Disappointment.
+Everyday|Intermediate|Das freut mich.|I'm glad to hear that.|Das freut mich.|I'm glad to hear that.|Positive reaction.
+Everyday|Intermediate|Freut mich!|Nice to meet you!|Freut mich!|Nice to meet you!|Introduction.
+Everyday|Intermediate|Ganz meinerseits.|Likewise.|Ganz meinerseits.|Likewise.|Polite response to a greeting.
+Everyday|Intermediate|Sehr gerne!|With pleasure!|Sehr gerne!|With pleasure!|Friendly acceptance.
+Everyday|Intermediate|Nichts zu danken.|Don't mention it.|Nichts zu danken.|Don't mention it.|Reply to thanks.
+Everyday|Intermediate|Keine Ursache.|You're welcome.|Keine Ursache.|You're welcome.|Reply to thanks.
+Everyday|Intermediate|Das kommt nicht infrage.|That's out of the question.|Das kommt nicht infrage.|That's out of the question.|Firm refusal.
+Everyday|Intermediate|Ich überlege es mir.|I'll think about it.|Ich überlege es mir.|I'll think about it.|Delaying a decision.
+Everyday|Intermediate|Das ist Ansichtssache.|That's a matter of opinion.|Das ist Ansichtssache.|That's a matter of opinion.|Disagreement.
+Everyday|Intermediate|Da hast du recht.|You're right about that.|Da hast du recht.|You're right about that.|Informal agreement.
+Everyday|Intermediate|Das sehe ich anders.|I see that differently.|Das sehe ich anders.|I see that differently.|Polite disagreement.
+Everyday|Intermediate|Ich bin mir nicht sicher.|I'm not sure.|Ich bin mir nicht sicher.|I'm not sure.|Uncertainty.
+Everyday|Intermediate|Soweit ich weiß.|As far as I know.|Soweit ich weiß.|As far as I know.|Qualifying information.
+Everyday|Intermediate|Ehrlich gesagt.|Honestly speaking.|Ehrlich gesagt.|Honestly speaking.|Introducing an opinion.
+Food and drink|Basic|Ich hätte gern einen Kaffee.|I would like a coffee.|Ich hätte gern einen Kaffee.|I would like a coffee.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Kaffee.|I need a coffee.|Ich brauche einen Kaffee.|I need a coffee.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Kaffee.|I am looking for a coffee.|Ich suche einen Kaffee.|I am looking for a coffee.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Kaffee.|I would like a coffee.|Ich möchte einen Kaffee.|I would like a coffee.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Kaffee?|Do you have a coffee?|Haben Sie einen Kaffee?|Do you have a coffee?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Kaffee?|Is there a coffee here?|Gibt es hier einen Kaffee?|Is there a coffee here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Kaffee bekommen?|Can I get a coffee?|Kann ich einen Kaffee bekommen?|Can I get a coffee?|Neutral request.
+Food and drink|Basic|Könnte ich einen Kaffee bekommen?|Could I get a coffee?|Könnte ich einen Kaffee bekommen?|Could I get a coffee?|More polite request.
+Food and drink|Basic|Ich nehme einen Kaffee.|I will take a coffee.|Ich nehme einen Kaffee.|I will take a coffee.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Kaffee.|I would prefer a coffee.|Ich hätte lieber einen Kaffee.|I would prefer a coffee.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Tee.|I would like a tea.|Ich hätte gern einen Tee.|I would like a tea.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Tee.|I need a tea.|Ich brauche einen Tee.|I need a tea.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Tee.|I am looking for a tea.|Ich suche einen Tee.|I am looking for a tea.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Tee.|I would like a tea.|Ich möchte einen Tee.|I would like a tea.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Tee?|Do you have a tea?|Haben Sie einen Tee?|Do you have a tea?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Tee?|Is there a tea here?|Gibt es hier einen Tee?|Is there a tea here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Tee bekommen?|Can I get a tea?|Kann ich einen Tee bekommen?|Can I get a tea?|Neutral request.
+Food and drink|Basic|Könnte ich einen Tee bekommen?|Could I get a tea?|Könnte ich einen Tee bekommen?|Could I get a tea?|More polite request.
+Food and drink|Basic|Ich nehme einen Tee.|I will take a tea.|Ich nehme einen Tee.|I will take a tea.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Tee.|I would prefer a tea.|Ich hätte lieber einen Tee.|I would prefer a tea.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Glas Wasser.|I would like a glass of water.|Ich hätte gern ein Glas Wasser.|I would like a glass of water.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Glas Wasser.|I need a glass of water.|Ich brauche ein Glas Wasser.|I need a glass of water.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Glas Wasser.|I am looking for a glass of water.|Ich suche ein Glas Wasser.|I am looking for a glass of water.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Glas Wasser.|I would like a glass of water.|Ich möchte ein Glas Wasser.|I would like a glass of water.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Glas Wasser?|Do you have a glass of water?|Haben Sie ein Glas Wasser?|Do you have a glass of water?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Glas Wasser?|Is there a glass of water here?|Gibt es hier ein Glas Wasser?|Is there a glass of water here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Glas Wasser bekommen?|Can I get a glass of water?|Kann ich ein Glas Wasser bekommen?|Can I get a glass of water?|Neutral request.
+Food and drink|Basic|Könnte ich ein Glas Wasser bekommen?|Could I get a glass of water?|Könnte ich ein Glas Wasser bekommen?|Could I get a glass of water?|More polite request.
+Food and drink|Basic|Ich nehme ein Glas Wasser.|I will take a glass of water.|Ich nehme ein Glas Wasser.|I will take a glass of water.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Glas Wasser.|I would prefer a glass of water.|Ich hätte lieber ein Glas Wasser.|I would prefer a glass of water.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern eine Flasche Wasser.|I would like a bottle of water.|Ich hätte gern eine Flasche Wasser.|I would like a bottle of water.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche eine Flasche Wasser.|I need a bottle of water.|Ich brauche eine Flasche Wasser.|I need a bottle of water.|Direct statement of need.
+Food and drink|Basic|Ich suche eine Flasche Wasser.|I am looking for a bottle of water.|Ich suche eine Flasche Wasser.|I am looking for a bottle of water.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte eine Flasche Wasser.|I would like a bottle of water.|Ich möchte eine Flasche Wasser.|I would like a bottle of water.|Neutral polite request.
+Food and drink|Basic|Haben Sie eine Flasche Wasser?|Do you have a bottle of water?|Haben Sie eine Flasche Wasser?|Do you have a bottle of water?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier eine Flasche Wasser?|Is there a bottle of water here?|Gibt es hier eine Flasche Wasser?|Is there a bottle of water here?|Asking about local availability.
+Food and drink|Basic|Kann ich eine Flasche Wasser bekommen?|Can I get a bottle of water?|Kann ich eine Flasche Wasser bekommen?|Can I get a bottle of water?|Neutral request.
+Food and drink|Basic|Könnte ich eine Flasche Wasser bekommen?|Could I get a bottle of water?|Könnte ich eine Flasche Wasser bekommen?|Could I get a bottle of water?|More polite request.
+Food and drink|Basic|Ich nehme eine Flasche Wasser.|I will take a bottle of water.|Ich nehme eine Flasche Wasser.|I will take a bottle of water.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber eine Flasche Wasser.|I would prefer a bottle of water.|Ich hätte lieber eine Flasche Wasser.|I would prefer a bottle of water.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Apfelsaft.|I would like an apple juice.|Ich hätte gern einen Apfelsaft.|I would like an apple juice.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Apfelsaft.|I need an apple juice.|Ich brauche einen Apfelsaft.|I need an apple juice.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Apfelsaft.|I am looking for an apple juice.|Ich suche einen Apfelsaft.|I am looking for an apple juice.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Apfelsaft.|I would like an apple juice.|Ich möchte einen Apfelsaft.|I would like an apple juice.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Apfelsaft?|Do you have an apple juice?|Haben Sie einen Apfelsaft?|Do you have an apple juice?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Apfelsaft?|Is there an apple juice here?|Gibt es hier einen Apfelsaft?|Is there an apple juice here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Apfelsaft bekommen?|Can I get an apple juice?|Kann ich einen Apfelsaft bekommen?|Can I get an apple juice?|Neutral request.
+Food and drink|Basic|Könnte ich einen Apfelsaft bekommen?|Could I get an apple juice?|Könnte ich einen Apfelsaft bekommen?|Could I get an apple juice?|More polite request.
+Food and drink|Basic|Ich nehme einen Apfelsaft.|I will take an apple juice.|Ich nehme einen Apfelsaft.|I will take an apple juice.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Apfelsaft.|I would prefer an apple juice.|Ich hätte lieber einen Apfelsaft.|I would prefer an apple juice.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Orangensaft.|I would like an orange juice.|Ich hätte gern einen Orangensaft.|I would like an orange juice.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Orangensaft.|I need an orange juice.|Ich brauche einen Orangensaft.|I need an orange juice.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Orangensaft.|I am looking for an orange juice.|Ich suche einen Orangensaft.|I am looking for an orange juice.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Orangensaft.|I would like an orange juice.|Ich möchte einen Orangensaft.|I would like an orange juice.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Orangensaft?|Do you have an orange juice?|Haben Sie einen Orangensaft?|Do you have an orange juice?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Orangensaft?|Is there an orange juice here?|Gibt es hier einen Orangensaft?|Is there an orange juice here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Orangensaft bekommen?|Can I get an orange juice?|Kann ich einen Orangensaft bekommen?|Can I get an orange juice?|Neutral request.
+Food and drink|Basic|Könnte ich einen Orangensaft bekommen?|Could I get an orange juice?|Könnte ich einen Orangensaft bekommen?|Could I get an orange juice?|More polite request.
+Food and drink|Basic|Ich nehme einen Orangensaft.|I will take an orange juice.|Ich nehme einen Orangensaft.|I will take an orange juice.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Orangensaft.|I would prefer an orange juice.|Ich hätte lieber einen Orangensaft.|I would prefer an orange juice.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Brötchen.|I would like a bread roll.|Ich hätte gern ein Brötchen.|I would like a bread roll.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Brötchen.|I need a bread roll.|Ich brauche ein Brötchen.|I need a bread roll.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Brötchen.|I am looking for a bread roll.|Ich suche ein Brötchen.|I am looking for a bread roll.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Brötchen.|I would like a bread roll.|Ich möchte ein Brötchen.|I would like a bread roll.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Brötchen?|Do you have a bread roll?|Haben Sie ein Brötchen?|Do you have a bread roll?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Brötchen?|Is there a bread roll here?|Gibt es hier ein Brötchen?|Is there a bread roll here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Brötchen bekommen?|Can I get a bread roll?|Kann ich ein Brötchen bekommen?|Can I get a bread roll?|Neutral request.
+Food and drink|Basic|Könnte ich ein Brötchen bekommen?|Could I get a bread roll?|Könnte ich ein Brötchen bekommen?|Could I get a bread roll?|More polite request.
+Food and drink|Basic|Ich nehme ein Brötchen.|I will take a bread roll.|Ich nehme ein Brötchen.|I will take a bread roll.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Brötchen.|I would prefer a bread roll.|Ich hätte lieber ein Brötchen.|I would prefer a bread roll.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Stück Kuchen.|I would like a piece of cake.|Ich hätte gern ein Stück Kuchen.|I would like a piece of cake.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Stück Kuchen.|I need a piece of cake.|Ich brauche ein Stück Kuchen.|I need a piece of cake.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Stück Kuchen.|I am looking for a piece of cake.|Ich suche ein Stück Kuchen.|I am looking for a piece of cake.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Stück Kuchen.|I would like a piece of cake.|Ich möchte ein Stück Kuchen.|I would like a piece of cake.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Stück Kuchen?|Do you have a piece of cake?|Haben Sie ein Stück Kuchen?|Do you have a piece of cake?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Stück Kuchen?|Is there a piece of cake here?|Gibt es hier ein Stück Kuchen?|Is there a piece of cake here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Stück Kuchen bekommen?|Can I get a piece of cake?|Kann ich ein Stück Kuchen bekommen?|Can I get a piece of cake?|Neutral request.
+Food and drink|Basic|Könnte ich ein Stück Kuchen bekommen?|Could I get a piece of cake?|Könnte ich ein Stück Kuchen bekommen?|Could I get a piece of cake?|More polite request.
+Food and drink|Basic|Ich nehme ein Stück Kuchen.|I will take a piece of cake.|Ich nehme ein Stück Kuchen.|I will take a piece of cake.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Stück Kuchen.|I would prefer a piece of cake.|Ich hätte lieber ein Stück Kuchen.|I would prefer a piece of cake.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern eine Suppe.|I would like a soup.|Ich hätte gern eine Suppe.|I would like a soup.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche eine Suppe.|I need a soup.|Ich brauche eine Suppe.|I need a soup.|Direct statement of need.
+Food and drink|Basic|Ich suche eine Suppe.|I am looking for a soup.|Ich suche eine Suppe.|I am looking for a soup.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte eine Suppe.|I would like a soup.|Ich möchte eine Suppe.|I would like a soup.|Neutral polite request.
+Food and drink|Basic|Haben Sie eine Suppe?|Do you have a soup?|Haben Sie eine Suppe?|Do you have a soup?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier eine Suppe?|Is there a soup here?|Gibt es hier eine Suppe?|Is there a soup here?|Asking about local availability.
+Food and drink|Basic|Kann ich eine Suppe bekommen?|Can I get a soup?|Kann ich eine Suppe bekommen?|Can I get a soup?|Neutral request.
+Food and drink|Basic|Könnte ich eine Suppe bekommen?|Could I get a soup?|Könnte ich eine Suppe bekommen?|Could I get a soup?|More polite request.
+Food and drink|Basic|Ich nehme eine Suppe.|I will take a soup.|Ich nehme eine Suppe.|I will take a soup.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber eine Suppe.|I would prefer a soup.|Ich hätte lieber eine Suppe.|I would prefer a soup.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Salat.|I would like a salad.|Ich hätte gern einen Salat.|I would like a salad.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Salat.|I need a salad.|Ich brauche einen Salat.|I need a salad.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Salat.|I am looking for a salad.|Ich suche einen Salat.|I am looking for a salad.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Salat.|I would like a salad.|Ich möchte einen Salat.|I would like a salad.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Salat?|Do you have a salad?|Haben Sie einen Salat?|Do you have a salad?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Salat?|Is there a salad here?|Gibt es hier einen Salat?|Is there a salad here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Salat bekommen?|Can I get a salad?|Kann ich einen Salat bekommen?|Can I get a salad?|Neutral request.
+Food and drink|Basic|Könnte ich einen Salat bekommen?|Could I get a salad?|Könnte ich einen Salat bekommen?|Could I get a salad?|More polite request.
+Food and drink|Basic|Ich nehme einen Salat.|I will take a salad.|Ich nehme einen Salat.|I will take a salad.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Salat.|I would prefer a salad.|Ich hätte lieber einen Salat.|I would prefer a salad.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern eine Pizza.|I would like a pizza.|Ich hätte gern eine Pizza.|I would like a pizza.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche eine Pizza.|I need a pizza.|Ich brauche eine Pizza.|I need a pizza.|Direct statement of need.
+Food and drink|Basic|Ich suche eine Pizza.|I am looking for a pizza.|Ich suche eine Pizza.|I am looking for a pizza.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte eine Pizza.|I would like a pizza.|Ich möchte eine Pizza.|I would like a pizza.|Neutral polite request.
+Food and drink|Basic|Haben Sie eine Pizza?|Do you have a pizza?|Haben Sie eine Pizza?|Do you have a pizza?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier eine Pizza?|Is there a pizza here?|Gibt es hier eine Pizza?|Is there a pizza here?|Asking about local availability.
+Food and drink|Basic|Kann ich eine Pizza bekommen?|Can I get a pizza?|Kann ich eine Pizza bekommen?|Can I get a pizza?|Neutral request.
+Food and drink|Basic|Könnte ich eine Pizza bekommen?|Could I get a pizza?|Könnte ich eine Pizza bekommen?|Could I get a pizza?|More polite request.
+Food and drink|Basic|Ich nehme eine Pizza.|I will take a pizza.|Ich nehme eine Pizza.|I will take a pizza.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber eine Pizza.|I would prefer a pizza.|Ich hätte lieber eine Pizza.|I would prefer a pizza.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Sandwich.|I would like a sandwich.|Ich hätte gern ein Sandwich.|I would like a sandwich.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Sandwich.|I need a sandwich.|Ich brauche ein Sandwich.|I need a sandwich.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Sandwich.|I am looking for a sandwich.|Ich suche ein Sandwich.|I am looking for a sandwich.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Sandwich.|I would like a sandwich.|Ich möchte ein Sandwich.|I would like a sandwich.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Sandwich?|Do you have a sandwich?|Haben Sie ein Sandwich?|Do you have a sandwich?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Sandwich?|Is there a sandwich here?|Gibt es hier ein Sandwich?|Is there a sandwich here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Sandwich bekommen?|Can I get a sandwich?|Kann ich ein Sandwich bekommen?|Can I get a sandwich?|Neutral request.
+Food and drink|Basic|Könnte ich ein Sandwich bekommen?|Could I get a sandwich?|Könnte ich ein Sandwich bekommen?|Could I get a sandwich?|More polite request.
+Food and drink|Basic|Ich nehme ein Sandwich.|I will take a sandwich.|Ich nehme ein Sandwich.|I will take a sandwich.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Sandwich.|I would prefer a sandwich.|Ich hätte lieber ein Sandwich.|I would prefer a sandwich.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Eis.|I would like an ice cream.|Ich hätte gern ein Eis.|I would like an ice cream.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Eis.|I need an ice cream.|Ich brauche ein Eis.|I need an ice cream.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Eis.|I am looking for an ice cream.|Ich suche ein Eis.|I am looking for an ice cream.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Eis.|I would like an ice cream.|Ich möchte ein Eis.|I would like an ice cream.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Eis?|Do you have an ice cream?|Haben Sie ein Eis?|Do you have an ice cream?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Eis?|Is there an ice cream here?|Gibt es hier ein Eis?|Is there an ice cream here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Eis bekommen?|Can I get an ice cream?|Kann ich ein Eis bekommen?|Can I get an ice cream?|Neutral request.
+Food and drink|Basic|Könnte ich ein Eis bekommen?|Could I get an ice cream?|Könnte ich ein Eis bekommen?|Could I get an ice cream?|More polite request.
+Food and drink|Basic|Ich nehme ein Eis.|I will take an ice cream.|Ich nehme ein Eis.|I will take an ice cream.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Eis.|I would prefer an ice cream.|Ich hätte lieber ein Eis.|I would prefer an ice cream.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Espresso.|I would like an espresso.|Ich hätte gern einen Espresso.|I would like an espresso.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Espresso.|I need an espresso.|Ich brauche einen Espresso.|I need an espresso.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Espresso.|I am looking for an espresso.|Ich suche einen Espresso.|I am looking for an espresso.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Espresso.|I would like an espresso.|Ich möchte einen Espresso.|I would like an espresso.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Espresso?|Do you have an espresso?|Haben Sie einen Espresso?|Do you have an espresso?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Espresso?|Is there an espresso here?|Gibt es hier einen Espresso?|Is there an espresso here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Espresso bekommen?|Can I get an espresso?|Kann ich einen Espresso bekommen?|Can I get an espresso?|Neutral request.
+Food and drink|Basic|Könnte ich einen Espresso bekommen?|Could I get an espresso?|Könnte ich einen Espresso bekommen?|Could I get an espresso?|More polite request.
+Food and drink|Basic|Ich nehme einen Espresso.|I will take an espresso.|Ich nehme einen Espresso.|I will take an espresso.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Espresso.|I would prefer an espresso.|Ich hätte lieber einen Espresso.|I would prefer an espresso.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern einen Cappuccino.|I would like a cappuccino.|Ich hätte gern einen Cappuccino.|I would like a cappuccino.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche einen Cappuccino.|I need a cappuccino.|Ich brauche einen Cappuccino.|I need a cappuccino.|Direct statement of need.
+Food and drink|Basic|Ich suche einen Cappuccino.|I am looking for a cappuccino.|Ich suche einen Cappuccino.|I am looking for a cappuccino.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte einen Cappuccino.|I would like a cappuccino.|Ich möchte einen Cappuccino.|I would like a cappuccino.|Neutral polite request.
+Food and drink|Basic|Haben Sie einen Cappuccino?|Do you have a cappuccino?|Haben Sie einen Cappuccino?|Do you have a cappuccino?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier einen Cappuccino?|Is there a cappuccino here?|Gibt es hier einen Cappuccino?|Is there a cappuccino here?|Asking about local availability.
+Food and drink|Basic|Kann ich einen Cappuccino bekommen?|Can I get a cappuccino?|Kann ich einen Cappuccino bekommen?|Can I get a cappuccino?|Neutral request.
+Food and drink|Basic|Könnte ich einen Cappuccino bekommen?|Could I get a cappuccino?|Könnte ich einen Cappuccino bekommen?|Could I get a cappuccino?|More polite request.
+Food and drink|Basic|Ich nehme einen Cappuccino.|I will take a cappuccino.|Ich nehme einen Cappuccino.|I will take a cappuccino.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber einen Cappuccino.|I would prefer a cappuccino.|Ich hätte lieber einen Cappuccino.|I would prefer a cappuccino.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern eine Portion Pommes.|I would like a portion of fries.|Ich hätte gern eine Portion Pommes.|I would like a portion of fries.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche eine Portion Pommes.|I need a portion of fries.|Ich brauche eine Portion Pommes.|I need a portion of fries.|Direct statement of need.
+Food and drink|Basic|Ich suche eine Portion Pommes.|I am looking for a portion of fries.|Ich suche eine Portion Pommes.|I am looking for a portion of fries.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte eine Portion Pommes.|I would like a portion of fries.|Ich möchte eine Portion Pommes.|I would like a portion of fries.|Neutral polite request.
+Food and drink|Basic|Haben Sie eine Portion Pommes?|Do you have a portion of fries?|Haben Sie eine Portion Pommes?|Do you have a portion of fries?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier eine Portion Pommes?|Is there a portion of fries here?|Gibt es hier eine Portion Pommes?|Is there a portion of fries here?|Asking about local availability.
+Food and drink|Basic|Kann ich eine Portion Pommes bekommen?|Can I get a portion of fries?|Kann ich eine Portion Pommes bekommen?|Can I get a portion of fries?|Neutral request.
+Food and drink|Basic|Könnte ich eine Portion Pommes bekommen?|Could I get a portion of fries?|Könnte ich eine Portion Pommes bekommen?|Could I get a portion of fries?|More polite request.
+Food and drink|Basic|Ich nehme eine Portion Pommes.|I will take a portion of fries.|Ich nehme eine Portion Pommes.|I will take a portion of fries.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber eine Portion Pommes.|I would prefer a portion of fries.|Ich hätte lieber eine Portion Pommes.|I would prefer a portion of fries.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Bier.|I would like a beer.|Ich hätte gern ein Bier.|I would like a beer.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Bier.|I need a beer.|Ich brauche ein Bier.|I need a beer.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Bier.|I am looking for a beer.|Ich suche ein Bier.|I am looking for a beer.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Bier.|I would like a beer.|Ich möchte ein Bier.|I would like a beer.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Bier?|Do you have a beer?|Haben Sie ein Bier?|Do you have a beer?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Bier?|Is there a beer here?|Gibt es hier ein Bier?|Is there a beer here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Bier bekommen?|Can I get a beer?|Kann ich ein Bier bekommen?|Can I get a beer?|Neutral request.
+Food and drink|Basic|Könnte ich ein Bier bekommen?|Could I get a beer?|Könnte ich ein Bier bekommen?|Could I get a beer?|More polite request.
+Food and drink|Basic|Ich nehme ein Bier.|I will take a beer.|Ich nehme ein Bier.|I will take a beer.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Bier.|I would prefer a beer.|Ich hätte lieber ein Bier.|I would prefer a beer.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Glas Milch.|I would like a glass of milk.|Ich hätte gern ein Glas Milch.|I would like a glass of milk.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Glas Milch.|I need a glass of milk.|Ich brauche ein Glas Milch.|I need a glass of milk.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Glas Milch.|I am looking for a glass of milk.|Ich suche ein Glas Milch.|I am looking for a glass of milk.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Glas Milch.|I would like a glass of milk.|Ich möchte ein Glas Milch.|I would like a glass of milk.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Glas Milch?|Do you have a glass of milk?|Haben Sie ein Glas Milch?|Do you have a glass of milk?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Glas Milch?|Is there a glass of milk here?|Gibt es hier ein Glas Milch?|Is there a glass of milk here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Glas Milch bekommen?|Can I get a glass of milk?|Kann ich ein Glas Milch bekommen?|Can I get a glass of milk?|Neutral request.
+Food and drink|Basic|Könnte ich ein Glas Milch bekommen?|Could I get a glass of milk?|Könnte ich ein Glas Milch bekommen?|Could I get a glass of milk?|More polite request.
+Food and drink|Basic|Ich nehme ein Glas Milch.|I will take a glass of milk.|Ich nehme ein Glas Milch.|I will take a glass of milk.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Glas Milch.|I would prefer a glass of milk.|Ich hätte lieber ein Glas Milch.|I would prefer a glass of milk.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein Frühstück.|I would like a breakfast.|Ich hätte gern ein Frühstück.|I would like a breakfast.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein Frühstück.|I need a breakfast.|Ich brauche ein Frühstück.|I need a breakfast.|Direct statement of need.
+Food and drink|Basic|Ich suche ein Frühstück.|I am looking for a breakfast.|Ich suche ein Frühstück.|I am looking for a breakfast.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein Frühstück.|I would like a breakfast.|Ich möchte ein Frühstück.|I would like a breakfast.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein Frühstück?|Do you have a breakfast?|Haben Sie ein Frühstück?|Do you have a breakfast?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein Frühstück?|Is there a breakfast here?|Gibt es hier ein Frühstück?|Is there a breakfast here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein Frühstück bekommen?|Can I get a breakfast?|Kann ich ein Frühstück bekommen?|Can I get a breakfast?|Neutral request.
+Food and drink|Basic|Könnte ich ein Frühstück bekommen?|Could I get a breakfast?|Könnte ich ein Frühstück bekommen?|Could I get a breakfast?|More polite request.
+Food and drink|Basic|Ich nehme ein Frühstück.|I will take a breakfast.|Ich nehme ein Frühstück.|I will take a breakfast.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein Frühstück.|I would prefer a breakfast.|Ich hätte lieber ein Frühstück.|I would prefer a breakfast.|Expressing a preference.
+Food and drink|Basic|Ich hätte gern ein vegetarisches Gericht.|I would like a vegetarian dish.|Ich hätte gern ein vegetarisches Gericht.|I would like a vegetarian dish.|Polite request; hätte gern takes the accusative.
+Food and drink|Basic|Ich brauche ein vegetarisches Gericht.|I need a vegetarian dish.|Ich brauche ein vegetarisches Gericht.|I need a vegetarian dish.|Direct statement of need.
+Food and drink|Basic|Ich suche ein vegetarisches Gericht.|I am looking for a vegetarian dish.|Ich suche ein vegetarisches Gericht.|I am looking for a vegetarian dish.|Useful when asking for help finding something.
+Food and drink|Basic|Ich möchte ein vegetarisches Gericht.|I would like a vegetarian dish.|Ich möchte ein vegetarisches Gericht.|I would like a vegetarian dish.|Neutral polite request.
+Food and drink|Basic|Haben Sie ein vegetarisches Gericht?|Do you have a vegetarian dish?|Haben Sie ein vegetarisches Gericht?|Do you have a vegetarian dish?|Formal question using Sie.
+Food and drink|Basic|Gibt es hier ein vegetarisches Gericht?|Is there a vegetarian dish here?|Gibt es hier ein vegetarisches Gericht?|Is there a vegetarian dish here?|Asking about local availability.
+Food and drink|Basic|Kann ich ein vegetarisches Gericht bekommen?|Can I get a vegetarian dish?|Kann ich ein vegetarisches Gericht bekommen?|Can I get a vegetarian dish?|Neutral request.
+Food and drink|Basic|Könnte ich ein vegetarisches Gericht bekommen?|Could I get a vegetarian dish?|Könnte ich ein vegetarisches Gericht bekommen?|Could I get a vegetarian dish?|More polite request.
+Food and drink|Basic|Ich nehme ein vegetarisches Gericht.|I will take a vegetarian dish.|Ich nehme ein vegetarisches Gericht.|I will take a vegetarian dish.|Choosing or ordering.
+Food and drink|Basic|Ich hätte lieber ein vegetarisches Gericht.|I would prefer a vegetarian dish.|Ich hätte lieber ein vegetarisches Gericht.|I would prefer a vegetarian dish.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Tasche.|I would like a bag.|Ich hätte gern eine Tasche.|I would like a bag.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Tasche.|I need a bag.|Ich brauche eine Tasche.|I need a bag.|Direct statement of need.
+Shopping|Basic|Ich suche eine Tasche.|I am looking for a bag.|Ich suche eine Tasche.|I am looking for a bag.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Tasche.|I would like a bag.|Ich möchte eine Tasche.|I would like a bag.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Tasche?|Do you have a bag?|Haben Sie eine Tasche?|Do you have a bag?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Tasche?|Is there a bag here?|Gibt es hier eine Tasche?|Is there a bag here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Tasche bekommen?|Can I get a bag?|Kann ich eine Tasche bekommen?|Can I get a bag?|Neutral request.
+Shopping|Basic|Könnte ich eine Tasche bekommen?|Could I get a bag?|Könnte ich eine Tasche bekommen?|Could I get a bag?|More polite request.
+Shopping|Basic|Ich nehme eine Tasche.|I will take a bag.|Ich nehme eine Tasche.|I will take a bag.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Tasche.|I would prefer a bag.|Ich hätte lieber eine Tasche.|I would prefer a bag.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Rucksack.|I would like a backpack.|Ich hätte gern einen Rucksack.|I would like a backpack.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Rucksack.|I need a backpack.|Ich brauche einen Rucksack.|I need a backpack.|Direct statement of need.
+Shopping|Basic|Ich suche einen Rucksack.|I am looking for a backpack.|Ich suche einen Rucksack.|I am looking for a backpack.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Rucksack.|I would like a backpack.|Ich möchte einen Rucksack.|I would like a backpack.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Rucksack?|Do you have a backpack?|Haben Sie einen Rucksack?|Do you have a backpack?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Rucksack?|Is there a backpack here?|Gibt es hier einen Rucksack?|Is there a backpack here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Rucksack bekommen?|Can I get a backpack?|Kann ich einen Rucksack bekommen?|Can I get a backpack?|Neutral request.
+Shopping|Basic|Könnte ich einen Rucksack bekommen?|Could I get a backpack?|Könnte ich einen Rucksack bekommen?|Could I get a backpack?|More polite request.
+Shopping|Basic|Ich nehme einen Rucksack.|I will take a backpack.|Ich nehme einen Rucksack.|I will take a backpack.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Rucksack.|I would prefer a backpack.|Ich hätte lieber einen Rucksack.|I would prefer a backpack.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Regenschirm.|I would like an umbrella.|Ich hätte gern einen Regenschirm.|I would like an umbrella.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Regenschirm.|I need an umbrella.|Ich brauche einen Regenschirm.|I need an umbrella.|Direct statement of need.
+Shopping|Basic|Ich suche einen Regenschirm.|I am looking for an umbrella.|Ich suche einen Regenschirm.|I am looking for an umbrella.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Regenschirm.|I would like an umbrella.|Ich möchte einen Regenschirm.|I would like an umbrella.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Regenschirm?|Do you have an umbrella?|Haben Sie einen Regenschirm?|Do you have an umbrella?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Regenschirm?|Is there an umbrella here?|Gibt es hier einen Regenschirm?|Is there an umbrella here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Regenschirm bekommen?|Can I get an umbrella?|Kann ich einen Regenschirm bekommen?|Can I get an umbrella?|Neutral request.
+Shopping|Basic|Könnte ich einen Regenschirm bekommen?|Could I get an umbrella?|Könnte ich einen Regenschirm bekommen?|Could I get an umbrella?|More polite request.
+Shopping|Basic|Ich nehme einen Regenschirm.|I will take an umbrella.|Ich nehme einen Regenschirm.|I will take an umbrella.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Regenschirm.|I would prefer an umbrella.|Ich hätte lieber einen Regenschirm.|I would prefer an umbrella.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Jacke.|I would like a jacket.|Ich hätte gern eine Jacke.|I would like a jacket.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Jacke.|I need a jacket.|Ich brauche eine Jacke.|I need a jacket.|Direct statement of need.
+Shopping|Basic|Ich suche eine Jacke.|I am looking for a jacket.|Ich suche eine Jacke.|I am looking for a jacket.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Jacke.|I would like a jacket.|Ich möchte eine Jacke.|I would like a jacket.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Jacke?|Do you have a jacket?|Haben Sie eine Jacke?|Do you have a jacket?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Jacke?|Is there a jacket here?|Gibt es hier eine Jacke?|Is there a jacket here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Jacke bekommen?|Can I get a jacket?|Kann ich eine Jacke bekommen?|Can I get a jacket?|Neutral request.
+Shopping|Basic|Könnte ich eine Jacke bekommen?|Could I get a jacket?|Könnte ich eine Jacke bekommen?|Could I get a jacket?|More polite request.
+Shopping|Basic|Ich nehme eine Jacke.|I will take a jacket.|Ich nehme eine Jacke.|I will take a jacket.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Jacke.|I would prefer a jacket.|Ich hätte lieber eine Jacke.|I would prefer a jacket.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Mantel.|I would like a coat.|Ich hätte gern einen Mantel.|I would like a coat.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Mantel.|I need a coat.|Ich brauche einen Mantel.|I need a coat.|Direct statement of need.
+Shopping|Basic|Ich suche einen Mantel.|I am looking for a coat.|Ich suche einen Mantel.|I am looking for a coat.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Mantel.|I would like a coat.|Ich möchte einen Mantel.|I would like a coat.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Mantel?|Do you have a coat?|Haben Sie einen Mantel?|Do you have a coat?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Mantel?|Is there a coat here?|Gibt es hier einen Mantel?|Is there a coat here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Mantel bekommen?|Can I get a coat?|Kann ich einen Mantel bekommen?|Can I get a coat?|Neutral request.
+Shopping|Basic|Könnte ich einen Mantel bekommen?|Could I get a coat?|Könnte ich einen Mantel bekommen?|Could I get a coat?|More polite request.
+Shopping|Basic|Ich nehme einen Mantel.|I will take a coat.|Ich nehme einen Mantel.|I will take a coat.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Mantel.|I would prefer a coat.|Ich hätte lieber einen Mantel.|I would prefer a coat.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Hemd.|I would like a shirt.|Ich hätte gern ein Hemd.|I would like a shirt.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Hemd.|I need a shirt.|Ich brauche ein Hemd.|I need a shirt.|Direct statement of need.
+Shopping|Basic|Ich suche ein Hemd.|I am looking for a shirt.|Ich suche ein Hemd.|I am looking for a shirt.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Hemd.|I would like a shirt.|Ich möchte ein Hemd.|I would like a shirt.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Hemd?|Do you have a shirt?|Haben Sie ein Hemd?|Do you have a shirt?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Hemd?|Is there a shirt here?|Gibt es hier ein Hemd?|Is there a shirt here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Hemd bekommen?|Can I get a shirt?|Kann ich ein Hemd bekommen?|Can I get a shirt?|Neutral request.
+Shopping|Basic|Könnte ich ein Hemd bekommen?|Could I get a shirt?|Könnte ich ein Hemd bekommen?|Could I get a shirt?|More polite request.
+Shopping|Basic|Ich nehme ein Hemd.|I will take a shirt.|Ich nehme ein Hemd.|I will take a shirt.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Hemd.|I would prefer a shirt.|Ich hätte lieber ein Hemd.|I would prefer a shirt.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Hose.|I would like a pair of trousers.|Ich hätte gern eine Hose.|I would like a pair of trousers.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Hose.|I need a pair of trousers.|Ich brauche eine Hose.|I need a pair of trousers.|Direct statement of need.
+Shopping|Basic|Ich suche eine Hose.|I am looking for a pair of trousers.|Ich suche eine Hose.|I am looking for a pair of trousers.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Hose.|I would like a pair of trousers.|Ich möchte eine Hose.|I would like a pair of trousers.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Hose?|Do you have a pair of trousers?|Haben Sie eine Hose?|Do you have a pair of trousers?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Hose?|Is there a pair of trousers here?|Gibt es hier eine Hose?|Is there a pair of trousers here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Hose bekommen?|Can I get a pair of trousers?|Kann ich eine Hose bekommen?|Can I get a pair of trousers?|Neutral request.
+Shopping|Basic|Könnte ich eine Hose bekommen?|Could I get a pair of trousers?|Könnte ich eine Hose bekommen?|Could I get a pair of trousers?|More polite request.
+Shopping|Basic|Ich nehme eine Hose.|I will take a pair of trousers.|Ich nehme eine Hose.|I will take a pair of trousers.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Hose.|I would prefer a pair of trousers.|Ich hätte lieber eine Hose.|I would prefer a pair of trousers.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Kleid.|I would like a dress.|Ich hätte gern ein Kleid.|I would like a dress.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Kleid.|I need a dress.|Ich brauche ein Kleid.|I need a dress.|Direct statement of need.
+Shopping|Basic|Ich suche ein Kleid.|I am looking for a dress.|Ich suche ein Kleid.|I am looking for a dress.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Kleid.|I would like a dress.|Ich möchte ein Kleid.|I would like a dress.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Kleid?|Do you have a dress?|Haben Sie ein Kleid?|Do you have a dress?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Kleid?|Is there a dress here?|Gibt es hier ein Kleid?|Is there a dress here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Kleid bekommen?|Can I get a dress?|Kann ich ein Kleid bekommen?|Can I get a dress?|Neutral request.
+Shopping|Basic|Könnte ich ein Kleid bekommen?|Could I get a dress?|Könnte ich ein Kleid bekommen?|Could I get a dress?|More polite request.
+Shopping|Basic|Ich nehme ein Kleid.|I will take a dress.|Ich nehme ein Kleid.|I will take a dress.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Kleid.|I would prefer a dress.|Ich hätte lieber ein Kleid.|I would prefer a dress.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Pullover.|I would like a sweater.|Ich hätte gern einen Pullover.|I would like a sweater.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Pullover.|I need a sweater.|Ich brauche einen Pullover.|I need a sweater.|Direct statement of need.
+Shopping|Basic|Ich suche einen Pullover.|I am looking for a sweater.|Ich suche einen Pullover.|I am looking for a sweater.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Pullover.|I would like a sweater.|Ich möchte einen Pullover.|I would like a sweater.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Pullover?|Do you have a sweater?|Haben Sie einen Pullover?|Do you have a sweater?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Pullover?|Is there a sweater here?|Gibt es hier einen Pullover?|Is there a sweater here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Pullover bekommen?|Can I get a sweater?|Kann ich einen Pullover bekommen?|Can I get a sweater?|Neutral request.
+Shopping|Basic|Könnte ich einen Pullover bekommen?|Could I get a sweater?|Könnte ich einen Pullover bekommen?|Could I get a sweater?|More polite request.
+Shopping|Basic|Ich nehme einen Pullover.|I will take a sweater.|Ich nehme einen Pullover.|I will take a sweater.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Pullover.|I would prefer a sweater.|Ich hätte lieber einen Pullover.|I would prefer a sweater.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Paar Schuhe.|I would like a pair of shoes.|Ich hätte gern ein Paar Schuhe.|I would like a pair of shoes.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Paar Schuhe.|I need a pair of shoes.|Ich brauche ein Paar Schuhe.|I need a pair of shoes.|Direct statement of need.
+Shopping|Basic|Ich suche ein Paar Schuhe.|I am looking for a pair of shoes.|Ich suche ein Paar Schuhe.|I am looking for a pair of shoes.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Paar Schuhe.|I would like a pair of shoes.|Ich möchte ein Paar Schuhe.|I would like a pair of shoes.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Paar Schuhe?|Do you have a pair of shoes?|Haben Sie ein Paar Schuhe?|Do you have a pair of shoes?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Paar Schuhe?|Is there a pair of shoes here?|Gibt es hier ein Paar Schuhe?|Is there a pair of shoes here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Paar Schuhe bekommen?|Can I get a pair of shoes?|Kann ich ein Paar Schuhe bekommen?|Can I get a pair of shoes?|Neutral request.
+Shopping|Basic|Könnte ich ein Paar Schuhe bekommen?|Could I get a pair of shoes?|Könnte ich ein Paar Schuhe bekommen?|Could I get a pair of shoes?|More polite request.
+Shopping|Basic|Ich nehme ein Paar Schuhe.|I will take a pair of shoes.|Ich nehme ein Paar Schuhe.|I will take a pair of shoes.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Paar Schuhe.|I would prefer a pair of shoes.|Ich hätte lieber ein Paar Schuhe.|I would prefer a pair of shoes.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Mütze.|I would like a hat.|Ich hätte gern eine Mütze.|I would like a hat.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Mütze.|I need a hat.|Ich brauche eine Mütze.|I need a hat.|Direct statement of need.
+Shopping|Basic|Ich suche eine Mütze.|I am looking for a hat.|Ich suche eine Mütze.|I am looking for a hat.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Mütze.|I would like a hat.|Ich möchte eine Mütze.|I would like a hat.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Mütze?|Do you have a hat?|Haben Sie eine Mütze?|Do you have a hat?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Mütze?|Is there a hat here?|Gibt es hier eine Mütze?|Is there a hat here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Mütze bekommen?|Can I get a hat?|Kann ich eine Mütze bekommen?|Can I get a hat?|Neutral request.
+Shopping|Basic|Könnte ich eine Mütze bekommen?|Could I get a hat?|Könnte ich eine Mütze bekommen?|Could I get a hat?|More polite request.
+Shopping|Basic|Ich nehme eine Mütze.|I will take a hat.|Ich nehme eine Mütze.|I will take a hat.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Mütze.|I would prefer a hat.|Ich hätte lieber eine Mütze.|I would prefer a hat.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Schal.|I would like a scarf.|Ich hätte gern einen Schal.|I would like a scarf.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Schal.|I need a scarf.|Ich brauche einen Schal.|I need a scarf.|Direct statement of need.
+Shopping|Basic|Ich suche einen Schal.|I am looking for a scarf.|Ich suche einen Schal.|I am looking for a scarf.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Schal.|I would like a scarf.|Ich möchte einen Schal.|I would like a scarf.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Schal?|Do you have a scarf?|Haben Sie einen Schal?|Do you have a scarf?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Schal?|Is there a scarf here?|Gibt es hier einen Schal?|Is there a scarf here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Schal bekommen?|Can I get a scarf?|Kann ich einen Schal bekommen?|Can I get a scarf?|Neutral request.
+Shopping|Basic|Könnte ich einen Schal bekommen?|Could I get a scarf?|Könnte ich einen Schal bekommen?|Could I get a scarf?|More polite request.
+Shopping|Basic|Ich nehme einen Schal.|I will take a scarf.|Ich nehme einen Schal.|I will take a scarf.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Schal.|I would prefer a scarf.|Ich hätte lieber einen Schal.|I would prefer a scarf.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Gürtel.|I would like a belt.|Ich hätte gern einen Gürtel.|I would like a belt.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Gürtel.|I need a belt.|Ich brauche einen Gürtel.|I need a belt.|Direct statement of need.
+Shopping|Basic|Ich suche einen Gürtel.|I am looking for a belt.|Ich suche einen Gürtel.|I am looking for a belt.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Gürtel.|I would like a belt.|Ich möchte einen Gürtel.|I would like a belt.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Gürtel?|Do you have a belt?|Haben Sie einen Gürtel?|Do you have a belt?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Gürtel?|Is there a belt here?|Gibt es hier einen Gürtel?|Is there a belt here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Gürtel bekommen?|Can I get a belt?|Kann ich einen Gürtel bekommen?|Can I get a belt?|Neutral request.
+Shopping|Basic|Könnte ich einen Gürtel bekommen?|Could I get a belt?|Könnte ich einen Gürtel bekommen?|Could I get a belt?|More polite request.
+Shopping|Basic|Ich nehme einen Gürtel.|I will take a belt.|Ich nehme einen Gürtel.|I will take a belt.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Gürtel.|I would prefer a belt.|Ich hätte lieber einen Gürtel.|I would prefer a belt.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Uhr.|I would like a watch.|Ich hätte gern eine Uhr.|I would like a watch.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Uhr.|I need a watch.|Ich brauche eine Uhr.|I need a watch.|Direct statement of need.
+Shopping|Basic|Ich suche eine Uhr.|I am looking for a watch.|Ich suche eine Uhr.|I am looking for a watch.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Uhr.|I would like a watch.|Ich möchte eine Uhr.|I would like a watch.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Uhr?|Do you have a watch?|Haben Sie eine Uhr?|Do you have a watch?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Uhr?|Is there a watch here?|Gibt es hier eine Uhr?|Is there a watch here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Uhr bekommen?|Can I get a watch?|Kann ich eine Uhr bekommen?|Can I get a watch?|Neutral request.
+Shopping|Basic|Könnte ich eine Uhr bekommen?|Could I get a watch?|Könnte ich eine Uhr bekommen?|Could I get a watch?|More polite request.
+Shopping|Basic|Ich nehme eine Uhr.|I will take a watch.|Ich nehme eine Uhr.|I will take a watch.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Uhr.|I would prefer a watch.|Ich hätte lieber eine Uhr.|I would prefer a watch.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Brille.|I would like a pair of glasses.|Ich hätte gern eine Brille.|I would like a pair of glasses.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Brille.|I need a pair of glasses.|Ich brauche eine Brille.|I need a pair of glasses.|Direct statement of need.
+Shopping|Basic|Ich suche eine Brille.|I am looking for a pair of glasses.|Ich suche eine Brille.|I am looking for a pair of glasses.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Brille.|I would like a pair of glasses.|Ich möchte eine Brille.|I would like a pair of glasses.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Brille?|Do you have a pair of glasses?|Haben Sie eine Brille?|Do you have a pair of glasses?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Brille?|Is there a pair of glasses here?|Gibt es hier eine Brille?|Is there a pair of glasses here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Brille bekommen?|Can I get a pair of glasses?|Kann ich eine Brille bekommen?|Can I get a pair of glasses?|Neutral request.
+Shopping|Basic|Könnte ich eine Brille bekommen?|Could I get a pair of glasses?|Könnte ich eine Brille bekommen?|Could I get a pair of glasses?|More polite request.
+Shopping|Basic|Ich nehme eine Brille.|I will take a pair of glasses.|Ich nehme eine Brille.|I will take a pair of glasses.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Brille.|I would prefer a pair of glasses.|Ich hätte lieber eine Brille.|I would prefer a pair of glasses.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Handtuch.|I would like a towel.|Ich hätte gern ein Handtuch.|I would like a towel.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Handtuch.|I need a towel.|Ich brauche ein Handtuch.|I need a towel.|Direct statement of need.
+Shopping|Basic|Ich suche ein Handtuch.|I am looking for a towel.|Ich suche ein Handtuch.|I am looking for a towel.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Handtuch.|I would like a towel.|Ich möchte ein Handtuch.|I would like a towel.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Handtuch?|Do you have a towel?|Haben Sie ein Handtuch?|Do you have a towel?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Handtuch?|Is there a towel here?|Gibt es hier ein Handtuch?|Is there a towel here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Handtuch bekommen?|Can I get a towel?|Kann ich ein Handtuch bekommen?|Can I get a towel?|Neutral request.
+Shopping|Basic|Könnte ich ein Handtuch bekommen?|Could I get a towel?|Könnte ich ein Handtuch bekommen?|Could I get a towel?|More polite request.
+Shopping|Basic|Ich nehme ein Handtuch.|I will take a towel.|Ich nehme ein Handtuch.|I will take a towel.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Handtuch.|I would prefer a towel.|Ich hätte lieber ein Handtuch.|I would prefer a towel.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Decke.|I would like a blanket.|Ich hätte gern eine Decke.|I would like a blanket.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Decke.|I need a blanket.|Ich brauche eine Decke.|I need a blanket.|Direct statement of need.
+Shopping|Basic|Ich suche eine Decke.|I am looking for a blanket.|Ich suche eine Decke.|I am looking for a blanket.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Decke.|I would like a blanket.|Ich möchte eine Decke.|I would like a blanket.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Decke?|Do you have a blanket?|Haben Sie eine Decke?|Do you have a blanket?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Decke?|Is there a blanket here?|Gibt es hier eine Decke?|Is there a blanket here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Decke bekommen?|Can I get a blanket?|Kann ich eine Decke bekommen?|Can I get a blanket?|Neutral request.
+Shopping|Basic|Könnte ich eine Decke bekommen?|Could I get a blanket?|Könnte ich eine Decke bekommen?|Could I get a blanket?|More polite request.
+Shopping|Basic|Ich nehme eine Decke.|I will take a blanket.|Ich nehme eine Decke.|I will take a blanket.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Decke.|I would prefer a blanket.|Ich hätte lieber eine Decke.|I would prefer a blanket.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Kissen.|I would like a pillow.|Ich hätte gern ein Kissen.|I would like a pillow.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Kissen.|I need a pillow.|Ich brauche ein Kissen.|I need a pillow.|Direct statement of need.
+Shopping|Basic|Ich suche ein Kissen.|I am looking for a pillow.|Ich suche ein Kissen.|I am looking for a pillow.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Kissen.|I would like a pillow.|Ich möchte ein Kissen.|I would like a pillow.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Kissen?|Do you have a pillow?|Haben Sie ein Kissen?|Do you have a pillow?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Kissen?|Is there a pillow here?|Gibt es hier ein Kissen?|Is there a pillow here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Kissen bekommen?|Can I get a pillow?|Kann ich ein Kissen bekommen?|Can I get a pillow?|Neutral request.
+Shopping|Basic|Könnte ich ein Kissen bekommen?|Could I get a pillow?|Könnte ich ein Kissen bekommen?|Could I get a pillow?|More polite request.
+Shopping|Basic|Ich nehme ein Kissen.|I will take a pillow.|Ich nehme ein Kissen.|I will take a pillow.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Kissen.|I would prefer a pillow.|Ich hätte lieber ein Kissen.|I would prefer a pillow.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Lampe.|I would like a lamp.|Ich hätte gern eine Lampe.|I would like a lamp.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Lampe.|I need a lamp.|Ich brauche eine Lampe.|I need a lamp.|Direct statement of need.
+Shopping|Basic|Ich suche eine Lampe.|I am looking for a lamp.|Ich suche eine Lampe.|I am looking for a lamp.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Lampe.|I would like a lamp.|Ich möchte eine Lampe.|I would like a lamp.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Lampe?|Do you have a lamp?|Haben Sie eine Lampe?|Do you have a lamp?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Lampe?|Is there a lamp here?|Gibt es hier eine Lampe?|Is there a lamp here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Lampe bekommen?|Can I get a lamp?|Kann ich eine Lampe bekommen?|Can I get a lamp?|Neutral request.
+Shopping|Basic|Könnte ich eine Lampe bekommen?|Could I get a lamp?|Könnte ich eine Lampe bekommen?|Could I get a lamp?|More polite request.
+Shopping|Basic|Ich nehme eine Lampe.|I will take a lamp.|Ich nehme eine Lampe.|I will take a lamp.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Lampe.|I would prefer a lamp.|Ich hätte lieber eine Lampe.|I would prefer a lamp.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Stuhl.|I would like a chair.|Ich hätte gern einen Stuhl.|I would like a chair.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Stuhl.|I need a chair.|Ich brauche einen Stuhl.|I need a chair.|Direct statement of need.
+Shopping|Basic|Ich suche einen Stuhl.|I am looking for a chair.|Ich suche einen Stuhl.|I am looking for a chair.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Stuhl.|I would like a chair.|Ich möchte einen Stuhl.|I would like a chair.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Stuhl?|Do you have a chair?|Haben Sie einen Stuhl?|Do you have a chair?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Stuhl?|Is there a chair here?|Gibt es hier einen Stuhl?|Is there a chair here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Stuhl bekommen?|Can I get a chair?|Kann ich einen Stuhl bekommen?|Can I get a chair?|Neutral request.
+Shopping|Basic|Könnte ich einen Stuhl bekommen?|Could I get a chair?|Könnte ich einen Stuhl bekommen?|Could I get a chair?|More polite request.
+Shopping|Basic|Ich nehme einen Stuhl.|I will take a chair.|Ich nehme einen Stuhl.|I will take a chair.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Stuhl.|I would prefer a chair.|Ich hätte lieber einen Stuhl.|I would prefer a chair.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Tisch.|I would like a table.|Ich hätte gern einen Tisch.|I would like a table.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Tisch.|I need a table.|Ich brauche einen Tisch.|I need a table.|Direct statement of need.
+Shopping|Basic|Ich suche einen Tisch.|I am looking for a table.|Ich suche einen Tisch.|I am looking for a table.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Tisch.|I would like a table.|Ich möchte einen Tisch.|I would like a table.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Tisch?|Do you have a table?|Haben Sie einen Tisch?|Do you have a table?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Tisch?|Is there a table here?|Gibt es hier einen Tisch?|Is there a table here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Tisch bekommen?|Can I get a table?|Kann ich einen Tisch bekommen?|Can I get a table?|Neutral request.
+Shopping|Basic|Könnte ich einen Tisch bekommen?|Could I get a table?|Könnte ich einen Tisch bekommen?|Could I get a table?|More polite request.
+Shopping|Basic|Ich nehme einen Tisch.|I will take a table.|Ich nehme einen Tisch.|I will take a table.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Tisch.|I would prefer a table.|Ich hätte lieber einen Tisch.|I would prefer a table.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Buch.|I would like a book.|Ich hätte gern ein Buch.|I would like a book.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Buch.|I need a book.|Ich brauche ein Buch.|I need a book.|Direct statement of need.
+Shopping|Basic|Ich suche ein Buch.|I am looking for a book.|Ich suche ein Buch.|I am looking for a book.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Buch.|I would like a book.|Ich möchte ein Buch.|I would like a book.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Buch?|Do you have a book?|Haben Sie ein Buch?|Do you have a book?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Buch?|Is there a book here?|Gibt es hier ein Buch?|Is there a book here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Buch bekommen?|Can I get a book?|Kann ich ein Buch bekommen?|Can I get a book?|Neutral request.
+Shopping|Basic|Könnte ich ein Buch bekommen?|Could I get a book?|Könnte ich ein Buch bekommen?|Could I get a book?|More polite request.
+Shopping|Basic|Ich nehme ein Buch.|I will take a book.|Ich nehme ein Buch.|I will take a book.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Buch.|I would prefer a book.|Ich hätte lieber ein Buch.|I would prefer a book.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Heft.|I would like a notebook.|Ich hätte gern ein Heft.|I would like a notebook.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Heft.|I need a notebook.|Ich brauche ein Heft.|I need a notebook.|Direct statement of need.
+Shopping|Basic|Ich suche ein Heft.|I am looking for a notebook.|Ich suche ein Heft.|I am looking for a notebook.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Heft.|I would like a notebook.|Ich möchte ein Heft.|I would like a notebook.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Heft?|Do you have a notebook?|Haben Sie ein Heft?|Do you have a notebook?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Heft?|Is there a notebook here?|Gibt es hier ein Heft?|Is there a notebook here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Heft bekommen?|Can I get a notebook?|Kann ich ein Heft bekommen?|Can I get a notebook?|Neutral request.
+Shopping|Basic|Könnte ich ein Heft bekommen?|Could I get a notebook?|Könnte ich ein Heft bekommen?|Could I get a notebook?|More polite request.
+Shopping|Basic|Ich nehme ein Heft.|I will take a notebook.|Ich nehme ein Heft.|I will take a notebook.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Heft.|I would prefer a notebook.|Ich hätte lieber ein Heft.|I would prefer a notebook.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Stift.|I would like a pen.|Ich hätte gern einen Stift.|I would like a pen.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Stift.|I need a pen.|Ich brauche einen Stift.|I need a pen.|Direct statement of need.
+Shopping|Basic|Ich suche einen Stift.|I am looking for a pen.|Ich suche einen Stift.|I am looking for a pen.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Stift.|I would like a pen.|Ich möchte einen Stift.|I would like a pen.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Stift?|Do you have a pen?|Haben Sie einen Stift?|Do you have a pen?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Stift?|Is there a pen here?|Gibt es hier einen Stift?|Is there a pen here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Stift bekommen?|Can I get a pen?|Kann ich einen Stift bekommen?|Can I get a pen?|Neutral request.
+Shopping|Basic|Könnte ich einen Stift bekommen?|Could I get a pen?|Könnte ich einen Stift bekommen?|Could I get a pen?|More polite request.
+Shopping|Basic|Ich nehme einen Stift.|I will take a pen.|Ich nehme einen Stift.|I will take a pen.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Stift.|I would prefer a pen.|Ich hätte lieber einen Stift.|I would prefer a pen.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Ladegerät.|I would like a charger.|Ich hätte gern ein Ladegerät.|I would like a charger.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Ladegerät.|I need a charger.|Ich brauche ein Ladegerät.|I need a charger.|Direct statement of need.
+Shopping|Basic|Ich suche ein Ladegerät.|I am looking for a charger.|Ich suche ein Ladegerät.|I am looking for a charger.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Ladegerät.|I would like a charger.|Ich möchte ein Ladegerät.|I would like a charger.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Ladegerät?|Do you have a charger?|Haben Sie ein Ladegerät?|Do you have a charger?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Ladegerät?|Is there a charger here?|Gibt es hier ein Ladegerät?|Is there a charger here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Ladegerät bekommen?|Can I get a charger?|Kann ich ein Ladegerät bekommen?|Can I get a charger?|Neutral request.
+Shopping|Basic|Könnte ich ein Ladegerät bekommen?|Could I get a charger?|Könnte ich ein Ladegerät bekommen?|Could I get a charger?|More polite request.
+Shopping|Basic|Ich nehme ein Ladegerät.|I will take a charger.|Ich nehme ein Ladegerät.|I will take a charger.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Ladegerät.|I would prefer a charger.|Ich hätte lieber ein Ladegerät.|I would prefer a charger.|Expressing a preference.
+Shopping|Basic|Ich hätte gern ein Kabel.|I would like a cable.|Ich hätte gern ein Kabel.|I would like a cable.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche ein Kabel.|I need a cable.|Ich brauche ein Kabel.|I need a cable.|Direct statement of need.
+Shopping|Basic|Ich suche ein Kabel.|I am looking for a cable.|Ich suche ein Kabel.|I am looking for a cable.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte ein Kabel.|I would like a cable.|Ich möchte ein Kabel.|I would like a cable.|Neutral polite request.
+Shopping|Basic|Haben Sie ein Kabel?|Do you have a cable?|Haben Sie ein Kabel?|Do you have a cable?|Formal question using Sie.
+Shopping|Basic|Gibt es hier ein Kabel?|Is there a cable here?|Gibt es hier ein Kabel?|Is there a cable here?|Asking about local availability.
+Shopping|Basic|Kann ich ein Kabel bekommen?|Can I get a cable?|Kann ich ein Kabel bekommen?|Can I get a cable?|Neutral request.
+Shopping|Basic|Könnte ich ein Kabel bekommen?|Could I get a cable?|Könnte ich ein Kabel bekommen?|Could I get a cable?|More polite request.
+Shopping|Basic|Ich nehme ein Kabel.|I will take a cable.|Ich nehme ein Kabel.|I will take a cable.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber ein Kabel.|I would prefer a cable.|Ich hätte lieber ein Kabel.|I would prefer a cable.|Expressing a preference.
+Shopping|Basic|Ich hätte gern einen Adapter.|I would like an adapter.|Ich hätte gern einen Adapter.|I would like an adapter.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche einen Adapter.|I need an adapter.|Ich brauche einen Adapter.|I need an adapter.|Direct statement of need.
+Shopping|Basic|Ich suche einen Adapter.|I am looking for an adapter.|Ich suche einen Adapter.|I am looking for an adapter.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte einen Adapter.|I would like an adapter.|Ich möchte einen Adapter.|I would like an adapter.|Neutral polite request.
+Shopping|Basic|Haben Sie einen Adapter?|Do you have an adapter?|Haben Sie einen Adapter?|Do you have an adapter?|Formal question using Sie.
+Shopping|Basic|Gibt es hier einen Adapter?|Is there an adapter here?|Gibt es hier einen Adapter?|Is there an adapter here?|Asking about local availability.
+Shopping|Basic|Kann ich einen Adapter bekommen?|Can I get an adapter?|Kann ich einen Adapter bekommen?|Can I get an adapter?|Neutral request.
+Shopping|Basic|Könnte ich einen Adapter bekommen?|Could I get an adapter?|Könnte ich einen Adapter bekommen?|Could I get an adapter?|More polite request.
+Shopping|Basic|Ich nehme einen Adapter.|I will take an adapter.|Ich nehme einen Adapter.|I will take an adapter.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber einen Adapter.|I would prefer an adapter.|Ich hätte lieber einen Adapter.|I would prefer an adapter.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Batterie.|I would like a battery.|Ich hätte gern eine Batterie.|I would like a battery.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Batterie.|I need a battery.|Ich brauche eine Batterie.|I need a battery.|Direct statement of need.
+Shopping|Basic|Ich suche eine Batterie.|I am looking for a battery.|Ich suche eine Batterie.|I am looking for a battery.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Batterie.|I would like a battery.|Ich möchte eine Batterie.|I would like a battery.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Batterie?|Do you have a battery?|Haben Sie eine Batterie?|Do you have a battery?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Batterie?|Is there a battery here?|Gibt es hier eine Batterie?|Is there a battery here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Batterie bekommen?|Can I get a battery?|Kann ich eine Batterie bekommen?|Can I get a battery?|Neutral request.
+Shopping|Basic|Könnte ich eine Batterie bekommen?|Could I get a battery?|Könnte ich eine Batterie bekommen?|Could I get a battery?|More polite request.
+Shopping|Basic|Ich nehme eine Batterie.|I will take a battery.|Ich nehme eine Batterie.|I will take a battery.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Batterie.|I would prefer a battery.|Ich hätte lieber eine Batterie.|I would prefer a battery.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Zahnbürste.|I would like a toothbrush.|Ich hätte gern eine Zahnbürste.|I would like a toothbrush.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Zahnbürste.|I need a toothbrush.|Ich brauche eine Zahnbürste.|I need a toothbrush.|Direct statement of need.
+Shopping|Basic|Ich suche eine Zahnbürste.|I am looking for a toothbrush.|Ich suche eine Zahnbürste.|I am looking for a toothbrush.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Zahnbürste.|I would like a toothbrush.|Ich möchte eine Zahnbürste.|I would like a toothbrush.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Zahnbürste?|Do you have a toothbrush?|Haben Sie eine Zahnbürste?|Do you have a toothbrush?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Zahnbürste?|Is there a toothbrush here?|Gibt es hier eine Zahnbürste?|Is there a toothbrush here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Zahnbürste bekommen?|Can I get a toothbrush?|Kann ich eine Zahnbürste bekommen?|Can I get a toothbrush?|Neutral request.
+Shopping|Basic|Könnte ich eine Zahnbürste bekommen?|Could I get a toothbrush?|Könnte ich eine Zahnbürste bekommen?|Could I get a toothbrush?|More polite request.
+Shopping|Basic|Ich nehme eine Zahnbürste.|I will take a toothbrush.|Ich nehme eine Zahnbürste.|I will take a toothbrush.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Zahnbürste.|I would prefer a toothbrush.|Ich hätte lieber eine Zahnbürste.|I would prefer a toothbrush.|Expressing a preference.
+Shopping|Basic|Ich hätte gern eine Seife.|I would like a bar of soap.|Ich hätte gern eine Seife.|I would like a bar of soap.|Polite request; hätte gern takes the accusative.
+Shopping|Basic|Ich brauche eine Seife.|I need a bar of soap.|Ich brauche eine Seife.|I need a bar of soap.|Direct statement of need.
+Shopping|Basic|Ich suche eine Seife.|I am looking for a bar of soap.|Ich suche eine Seife.|I am looking for a bar of soap.|Useful when asking for help finding something.
+Shopping|Basic|Ich möchte eine Seife.|I would like a bar of soap.|Ich möchte eine Seife.|I would like a bar of soap.|Neutral polite request.
+Shopping|Basic|Haben Sie eine Seife?|Do you have a bar of soap?|Haben Sie eine Seife?|Do you have a bar of soap?|Formal question using Sie.
+Shopping|Basic|Gibt es hier eine Seife?|Is there a bar of soap here?|Gibt es hier eine Seife?|Is there a bar of soap here?|Asking about local availability.
+Shopping|Basic|Kann ich eine Seife bekommen?|Can I get a bar of soap?|Kann ich eine Seife bekommen?|Can I get a bar of soap?|Neutral request.
+Shopping|Basic|Könnte ich eine Seife bekommen?|Could I get a bar of soap?|Könnte ich eine Seife bekommen?|Could I get a bar of soap?|More polite request.
+Shopping|Basic|Ich nehme eine Seife.|I will take a bar of soap.|Ich nehme eine Seife.|I will take a bar of soap.|Choosing or ordering.
+Shopping|Basic|Ich hätte lieber eine Seife.|I would prefer a bar of soap.|Ich hätte lieber eine Seife.|I would prefer a bar of soap.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Fahrkarte.|I would like a ticket.|Ich hätte gern eine Fahrkarte.|I would like a ticket.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Fahrkarte.|I need a ticket.|Ich brauche eine Fahrkarte.|I need a ticket.|Direct statement of need.
+Travel|Basic|Ich suche eine Fahrkarte.|I am looking for a ticket.|Ich suche eine Fahrkarte.|I am looking for a ticket.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Fahrkarte.|I would like a ticket.|Ich möchte eine Fahrkarte.|I would like a ticket.|Neutral polite request.
+Travel|Basic|Haben Sie eine Fahrkarte?|Do you have a ticket?|Haben Sie eine Fahrkarte?|Do you have a ticket?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Fahrkarte?|Is there a ticket here?|Gibt es hier eine Fahrkarte?|Is there a ticket here?|Asking about local availability.
+Travel|Basic|Kann ich eine Fahrkarte bekommen?|Can I get a ticket?|Kann ich eine Fahrkarte bekommen?|Can I get a ticket?|Neutral request.
+Travel|Basic|Könnte ich eine Fahrkarte bekommen?|Could I get a ticket?|Könnte ich eine Fahrkarte bekommen?|Could I get a ticket?|More polite request.
+Travel|Basic|Ich nehme eine Fahrkarte.|I will take a ticket.|Ich nehme eine Fahrkarte.|I will take a ticket.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Fahrkarte.|I would prefer a ticket.|Ich hätte lieber eine Fahrkarte.|I would prefer a ticket.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Tageskarte.|I would like a day pass.|Ich hätte gern eine Tageskarte.|I would like a day pass.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Tageskarte.|I need a day pass.|Ich brauche eine Tageskarte.|I need a day pass.|Direct statement of need.
+Travel|Basic|Ich suche eine Tageskarte.|I am looking for a day pass.|Ich suche eine Tageskarte.|I am looking for a day pass.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Tageskarte.|I would like a day pass.|Ich möchte eine Tageskarte.|I would like a day pass.|Neutral polite request.
+Travel|Basic|Haben Sie eine Tageskarte?|Do you have a day pass?|Haben Sie eine Tageskarte?|Do you have a day pass?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Tageskarte?|Is there a day pass here?|Gibt es hier eine Tageskarte?|Is there a day pass here?|Asking about local availability.
+Travel|Basic|Kann ich eine Tageskarte bekommen?|Can I get a day pass?|Kann ich eine Tageskarte bekommen?|Can I get a day pass?|Neutral request.
+Travel|Basic|Könnte ich eine Tageskarte bekommen?|Could I get a day pass?|Könnte ich eine Tageskarte bekommen?|Could I get a day pass?|More polite request.
+Travel|Basic|Ich nehme eine Tageskarte.|I will take a day pass.|Ich nehme eine Tageskarte.|I will take a day pass.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Tageskarte.|I would prefer a day pass.|Ich hätte lieber eine Tageskarte.|I would prefer a day pass.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Wochenkarte.|I would like a weekly pass.|Ich hätte gern eine Wochenkarte.|I would like a weekly pass.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Wochenkarte.|I need a weekly pass.|Ich brauche eine Wochenkarte.|I need a weekly pass.|Direct statement of need.
+Travel|Basic|Ich suche eine Wochenkarte.|I am looking for a weekly pass.|Ich suche eine Wochenkarte.|I am looking for a weekly pass.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Wochenkarte.|I would like a weekly pass.|Ich möchte eine Wochenkarte.|I would like a weekly pass.|Neutral polite request.
+Travel|Basic|Haben Sie eine Wochenkarte?|Do you have a weekly pass?|Haben Sie eine Wochenkarte?|Do you have a weekly pass?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Wochenkarte?|Is there a weekly pass here?|Gibt es hier eine Wochenkarte?|Is there a weekly pass here?|Asking about local availability.
+Travel|Basic|Kann ich eine Wochenkarte bekommen?|Can I get a weekly pass?|Kann ich eine Wochenkarte bekommen?|Can I get a weekly pass?|Neutral request.
+Travel|Basic|Könnte ich eine Wochenkarte bekommen?|Could I get a weekly pass?|Könnte ich eine Wochenkarte bekommen?|Could I get a weekly pass?|More polite request.
+Travel|Basic|Ich nehme eine Wochenkarte.|I will take a weekly pass.|Ich nehme eine Wochenkarte.|I will take a weekly pass.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Wochenkarte.|I would prefer a weekly pass.|Ich hätte lieber eine Wochenkarte.|I would prefer a weekly pass.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Monatskarte.|I would like a monthly pass.|Ich hätte gern eine Monatskarte.|I would like a monthly pass.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Monatskarte.|I need a monthly pass.|Ich brauche eine Monatskarte.|I need a monthly pass.|Direct statement of need.
+Travel|Basic|Ich suche eine Monatskarte.|I am looking for a monthly pass.|Ich suche eine Monatskarte.|I am looking for a monthly pass.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Monatskarte.|I would like a monthly pass.|Ich möchte eine Monatskarte.|I would like a monthly pass.|Neutral polite request.
+Travel|Basic|Haben Sie eine Monatskarte?|Do you have a monthly pass?|Haben Sie eine Monatskarte?|Do you have a monthly pass?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Monatskarte?|Is there a monthly pass here?|Gibt es hier eine Monatskarte?|Is there a monthly pass here?|Asking about local availability.
+Travel|Basic|Kann ich eine Monatskarte bekommen?|Can I get a monthly pass?|Kann ich eine Monatskarte bekommen?|Can I get a monthly pass?|Neutral request.
+Travel|Basic|Könnte ich eine Monatskarte bekommen?|Could I get a monthly pass?|Könnte ich eine Monatskarte bekommen?|Could I get a monthly pass?|More polite request.
+Travel|Basic|Ich nehme eine Monatskarte.|I will take a monthly pass.|Ich nehme eine Monatskarte.|I will take a monthly pass.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Monatskarte.|I would prefer a monthly pass.|Ich hätte lieber eine Monatskarte.|I would prefer a monthly pass.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Rückfahrkarte.|I would like a return ticket.|Ich hätte gern eine Rückfahrkarte.|I would like a return ticket.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Rückfahrkarte.|I need a return ticket.|Ich brauche eine Rückfahrkarte.|I need a return ticket.|Direct statement of need.
+Travel|Basic|Ich suche eine Rückfahrkarte.|I am looking for a return ticket.|Ich suche eine Rückfahrkarte.|I am looking for a return ticket.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Rückfahrkarte.|I would like a return ticket.|Ich möchte eine Rückfahrkarte.|I would like a return ticket.|Neutral polite request.
+Travel|Basic|Haben Sie eine Rückfahrkarte?|Do you have a return ticket?|Haben Sie eine Rückfahrkarte?|Do you have a return ticket?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Rückfahrkarte?|Is there a return ticket here?|Gibt es hier eine Rückfahrkarte?|Is there a return ticket here?|Asking about local availability.
+Travel|Basic|Kann ich eine Rückfahrkarte bekommen?|Can I get a return ticket?|Kann ich eine Rückfahrkarte bekommen?|Can I get a return ticket?|Neutral request.
+Travel|Basic|Könnte ich eine Rückfahrkarte bekommen?|Could I get a return ticket?|Könnte ich eine Rückfahrkarte bekommen?|Could I get a return ticket?|More polite request.
+Travel|Basic|Ich nehme eine Rückfahrkarte.|I will take a return ticket.|Ich nehme eine Rückfahrkarte.|I will take a return ticket.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Rückfahrkarte.|I would prefer a return ticket.|Ich hätte lieber eine Rückfahrkarte.|I would prefer a return ticket.|Expressing a preference.
+Travel|Basic|Ich hätte gern einen Stadtplan.|I would like a city map.|Ich hätte gern einen Stadtplan.|I would like a city map.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche einen Stadtplan.|I need a city map.|Ich brauche einen Stadtplan.|I need a city map.|Direct statement of need.
+Travel|Basic|Ich suche einen Stadtplan.|I am looking for a city map.|Ich suche einen Stadtplan.|I am looking for a city map.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte einen Stadtplan.|I would like a city map.|Ich möchte einen Stadtplan.|I would like a city map.|Neutral polite request.
+Travel|Basic|Haben Sie einen Stadtplan?|Do you have a city map?|Haben Sie einen Stadtplan?|Do you have a city map?|Formal question using Sie.
+Travel|Basic|Gibt es hier einen Stadtplan?|Is there a city map here?|Gibt es hier einen Stadtplan?|Is there a city map here?|Asking about local availability.
+Travel|Basic|Kann ich einen Stadtplan bekommen?|Can I get a city map?|Kann ich einen Stadtplan bekommen?|Can I get a city map?|Neutral request.
+Travel|Basic|Könnte ich einen Stadtplan bekommen?|Could I get a city map?|Könnte ich einen Stadtplan bekommen?|Could I get a city map?|More polite request.
+Travel|Basic|Ich nehme einen Stadtplan.|I will take a city map.|Ich nehme einen Stadtplan.|I will take a city map.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber einen Stadtplan.|I would prefer a city map.|Ich hätte lieber einen Stadtplan.|I would prefer a city map.|Expressing a preference.
+Travel|Basic|Ich hätte gern einen Reiseführer.|I would like a travel guide.|Ich hätte gern einen Reiseführer.|I would like a travel guide.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche einen Reiseführer.|I need a travel guide.|Ich brauche einen Reiseführer.|I need a travel guide.|Direct statement of need.
+Travel|Basic|Ich suche einen Reiseführer.|I am looking for a travel guide.|Ich suche einen Reiseführer.|I am looking for a travel guide.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte einen Reiseführer.|I would like a travel guide.|Ich möchte einen Reiseführer.|I would like a travel guide.|Neutral polite request.
+Travel|Basic|Haben Sie einen Reiseführer?|Do you have a travel guide?|Haben Sie einen Reiseführer?|Do you have a travel guide?|Formal question using Sie.
+Travel|Basic|Gibt es hier einen Reiseführer?|Is there a travel guide here?|Gibt es hier einen Reiseführer?|Is there a travel guide here?|Asking about local availability.
+Travel|Basic|Kann ich einen Reiseführer bekommen?|Can I get a travel guide?|Kann ich einen Reiseführer bekommen?|Can I get a travel guide?|Neutral request.
+Travel|Basic|Könnte ich einen Reiseführer bekommen?|Could I get a travel guide?|Könnte ich einen Reiseführer bekommen?|Could I get a travel guide?|More polite request.
+Travel|Basic|Ich nehme einen Reiseführer.|I will take a travel guide.|Ich nehme einen Reiseführer.|I will take a travel guide.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber einen Reiseführer.|I would prefer a travel guide.|Ich hätte lieber einen Reiseführer.|I would prefer a travel guide.|Expressing a preference.
+Travel|Basic|Ich hätte gern ein Taxi.|I would like a taxi.|Ich hätte gern ein Taxi.|I would like a taxi.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche ein Taxi.|I need a taxi.|Ich brauche ein Taxi.|I need a taxi.|Direct statement of need.
+Travel|Basic|Ich suche ein Taxi.|I am looking for a taxi.|Ich suche ein Taxi.|I am looking for a taxi.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte ein Taxi.|I would like a taxi.|Ich möchte ein Taxi.|I would like a taxi.|Neutral polite request.
+Travel|Basic|Haben Sie ein Taxi?|Do you have a taxi?|Haben Sie ein Taxi?|Do you have a taxi?|Formal question using Sie.
+Travel|Basic|Gibt es hier ein Taxi?|Is there a taxi here?|Gibt es hier ein Taxi?|Is there a taxi here?|Asking about local availability.
+Travel|Basic|Kann ich ein Taxi bekommen?|Can I get a taxi?|Kann ich ein Taxi bekommen?|Can I get a taxi?|Neutral request.
+Travel|Basic|Könnte ich ein Taxi bekommen?|Could I get a taxi?|Könnte ich ein Taxi bekommen?|Could I get a taxi?|More polite request.
+Travel|Basic|Ich nehme ein Taxi.|I will take a taxi.|Ich nehme ein Taxi.|I will take a taxi.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber ein Taxi.|I would prefer a taxi.|Ich hätte lieber ein Taxi.|I would prefer a taxi.|Expressing a preference.
+Travel|Basic|Ich hätte gern ein Einzelzimmer.|I would like a single room.|Ich hätte gern ein Einzelzimmer.|I would like a single room.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche ein Einzelzimmer.|I need a single room.|Ich brauche ein Einzelzimmer.|I need a single room.|Direct statement of need.
+Travel|Basic|Ich suche ein Einzelzimmer.|I am looking for a single room.|Ich suche ein Einzelzimmer.|I am looking for a single room.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte ein Einzelzimmer.|I would like a single room.|Ich möchte ein Einzelzimmer.|I would like a single room.|Neutral polite request.
+Travel|Basic|Haben Sie ein Einzelzimmer?|Do you have a single room?|Haben Sie ein Einzelzimmer?|Do you have a single room?|Formal question using Sie.
+Travel|Basic|Gibt es hier ein Einzelzimmer?|Is there a single room here?|Gibt es hier ein Einzelzimmer?|Is there a single room here?|Asking about local availability.
+Travel|Basic|Kann ich ein Einzelzimmer bekommen?|Can I get a single room?|Kann ich ein Einzelzimmer bekommen?|Can I get a single room?|Neutral request.
+Travel|Basic|Könnte ich ein Einzelzimmer bekommen?|Could I get a single room?|Könnte ich ein Einzelzimmer bekommen?|Could I get a single room?|More polite request.
+Travel|Basic|Ich nehme ein Einzelzimmer.|I will take a single room.|Ich nehme ein Einzelzimmer.|I will take a single room.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber ein Einzelzimmer.|I would prefer a single room.|Ich hätte lieber ein Einzelzimmer.|I would prefer a single room.|Expressing a preference.
+Travel|Basic|Ich hätte gern ein Doppelzimmer.|I would like a double room.|Ich hätte gern ein Doppelzimmer.|I would like a double room.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche ein Doppelzimmer.|I need a double room.|Ich brauche ein Doppelzimmer.|I need a double room.|Direct statement of need.
+Travel|Basic|Ich suche ein Doppelzimmer.|I am looking for a double room.|Ich suche ein Doppelzimmer.|I am looking for a double room.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte ein Doppelzimmer.|I would like a double room.|Ich möchte ein Doppelzimmer.|I would like a double room.|Neutral polite request.
+Travel|Basic|Haben Sie ein Doppelzimmer?|Do you have a double room?|Haben Sie ein Doppelzimmer?|Do you have a double room?|Formal question using Sie.
+Travel|Basic|Gibt es hier ein Doppelzimmer?|Is there a double room here?|Gibt es hier ein Doppelzimmer?|Is there a double room here?|Asking about local availability.
+Travel|Basic|Kann ich ein Doppelzimmer bekommen?|Can I get a double room?|Kann ich ein Doppelzimmer bekommen?|Can I get a double room?|Neutral request.
+Travel|Basic|Könnte ich ein Doppelzimmer bekommen?|Could I get a double room?|Könnte ich ein Doppelzimmer bekommen?|Could I get a double room?|More polite request.
+Travel|Basic|Ich nehme ein Doppelzimmer.|I will take a double room.|Ich nehme ein Doppelzimmer.|I will take a double room.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber ein Doppelzimmer.|I would prefer a double room.|Ich hätte lieber ein Doppelzimmer.|I would prefer a double room.|Expressing a preference.
+Travel|Basic|Ich hätte gern einen Mietwagen.|I would like a rental car.|Ich hätte gern einen Mietwagen.|I would like a rental car.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche einen Mietwagen.|I need a rental car.|Ich brauche einen Mietwagen.|I need a rental car.|Direct statement of need.
+Travel|Basic|Ich suche einen Mietwagen.|I am looking for a rental car.|Ich suche einen Mietwagen.|I am looking for a rental car.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte einen Mietwagen.|I would like a rental car.|Ich möchte einen Mietwagen.|I would like a rental car.|Neutral polite request.
+Travel|Basic|Haben Sie einen Mietwagen?|Do you have a rental car?|Haben Sie einen Mietwagen?|Do you have a rental car?|Formal question using Sie.
+Travel|Basic|Gibt es hier einen Mietwagen?|Is there a rental car here?|Gibt es hier einen Mietwagen?|Is there a rental car here?|Asking about local availability.
+Travel|Basic|Kann ich einen Mietwagen bekommen?|Can I get a rental car?|Kann ich einen Mietwagen bekommen?|Can I get a rental car?|Neutral request.
+Travel|Basic|Könnte ich einen Mietwagen bekommen?|Could I get a rental car?|Könnte ich einen Mietwagen bekommen?|Could I get a rental car?|More polite request.
+Travel|Basic|Ich nehme einen Mietwagen.|I will take a rental car.|Ich nehme einen Mietwagen.|I will take a rental car.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber einen Mietwagen.|I would prefer a rental car.|Ich hätte lieber einen Mietwagen.|I would prefer a rental car.|Expressing a preference.
+Travel|Basic|Ich hätte gern einen Parkplatz.|I would like a parking space.|Ich hätte gern einen Parkplatz.|I would like a parking space.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche einen Parkplatz.|I need a parking space.|Ich brauche einen Parkplatz.|I need a parking space.|Direct statement of need.
+Travel|Basic|Ich suche einen Parkplatz.|I am looking for a parking space.|Ich suche einen Parkplatz.|I am looking for a parking space.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte einen Parkplatz.|I would like a parking space.|Ich möchte einen Parkplatz.|I would like a parking space.|Neutral polite request.
+Travel|Basic|Haben Sie einen Parkplatz?|Do you have a parking space?|Haben Sie einen Parkplatz?|Do you have a parking space?|Formal question using Sie.
+Travel|Basic|Gibt es hier einen Parkplatz?|Is there a parking space here?|Gibt es hier einen Parkplatz?|Is there a parking space here?|Asking about local availability.
+Travel|Basic|Kann ich einen Parkplatz bekommen?|Can I get a parking space?|Kann ich einen Parkplatz bekommen?|Can I get a parking space?|Neutral request.
+Travel|Basic|Könnte ich einen Parkplatz bekommen?|Could I get a parking space?|Könnte ich einen Parkplatz bekommen?|Could I get a parking space?|More polite request.
+Travel|Basic|Ich nehme einen Parkplatz.|I will take a parking space.|Ich nehme einen Parkplatz.|I will take a parking space.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber einen Parkplatz.|I would prefer a parking space.|Ich hätte lieber einen Parkplatz.|I would prefer a parking space.|Expressing a preference.
+Travel|Basic|Ich hätte gern einen Sitzplatz.|I would like a seat.|Ich hätte gern einen Sitzplatz.|I would like a seat.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche einen Sitzplatz.|I need a seat.|Ich brauche einen Sitzplatz.|I need a seat.|Direct statement of need.
+Travel|Basic|Ich suche einen Sitzplatz.|I am looking for a seat.|Ich suche einen Sitzplatz.|I am looking for a seat.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte einen Sitzplatz.|I would like a seat.|Ich möchte einen Sitzplatz.|I would like a seat.|Neutral polite request.
+Travel|Basic|Haben Sie einen Sitzplatz?|Do you have a seat?|Haben Sie einen Sitzplatz?|Do you have a seat?|Formal question using Sie.
+Travel|Basic|Gibt es hier einen Sitzplatz?|Is there a seat here?|Gibt es hier einen Sitzplatz?|Is there a seat here?|Asking about local availability.
+Travel|Basic|Kann ich einen Sitzplatz bekommen?|Can I get a seat?|Kann ich einen Sitzplatz bekommen?|Can I get a seat?|Neutral request.
+Travel|Basic|Könnte ich einen Sitzplatz bekommen?|Could I get a seat?|Könnte ich einen Sitzplatz bekommen?|Could I get a seat?|More polite request.
+Travel|Basic|Ich nehme einen Sitzplatz.|I will take a seat.|Ich nehme einen Sitzplatz.|I will take a seat.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber einen Sitzplatz.|I would prefer a seat.|Ich hätte lieber einen Sitzplatz.|I would prefer a seat.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Reservierung.|I would like a reservation.|Ich hätte gern eine Reservierung.|I would like a reservation.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Reservierung.|I need a reservation.|Ich brauche eine Reservierung.|I need a reservation.|Direct statement of need.
+Travel|Basic|Ich suche eine Reservierung.|I am looking for a reservation.|Ich suche eine Reservierung.|I am looking for a reservation.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Reservierung.|I would like a reservation.|Ich möchte eine Reservierung.|I would like a reservation.|Neutral polite request.
+Travel|Basic|Haben Sie eine Reservierung?|Do you have a reservation?|Haben Sie eine Reservierung?|Do you have a reservation?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Reservierung?|Is there a reservation here?|Gibt es hier eine Reservierung?|Is there a reservation here?|Asking about local availability.
+Travel|Basic|Kann ich eine Reservierung bekommen?|Can I get a reservation?|Kann ich eine Reservierung bekommen?|Can I get a reservation?|Neutral request.
+Travel|Basic|Könnte ich eine Reservierung bekommen?|Could I get a reservation?|Könnte ich eine Reservierung bekommen?|Could I get a reservation?|More polite request.
+Travel|Basic|Ich nehme eine Reservierung.|I will take a reservation.|Ich nehme eine Reservierung.|I will take a reservation.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Reservierung.|I would prefer a reservation.|Ich hätte lieber eine Reservierung.|I would prefer a reservation.|Expressing a preference.
+Travel|Basic|Ich hätte gern eine Bestätigung.|I would like a confirmation.|Ich hätte gern eine Bestätigung.|I would like a confirmation.|Polite request; hätte gern takes the accusative.
+Travel|Basic|Ich brauche eine Bestätigung.|I need a confirmation.|Ich brauche eine Bestätigung.|I need a confirmation.|Direct statement of need.
+Travel|Basic|Ich suche eine Bestätigung.|I am looking for a confirmation.|Ich suche eine Bestätigung.|I am looking for a confirmation.|Useful when asking for help finding something.
+Travel|Basic|Ich möchte eine Bestätigung.|I would like a confirmation.|Ich möchte eine Bestätigung.|I would like a confirmation.|Neutral polite request.
+Travel|Basic|Haben Sie eine Bestätigung?|Do you have a confirmation?|Haben Sie eine Bestätigung?|Do you have a confirmation?|Formal question using Sie.
+Travel|Basic|Gibt es hier eine Bestätigung?|Is there a confirmation here?|Gibt es hier eine Bestätigung?|Is there a confirmation here?|Asking about local availability.
+Travel|Basic|Kann ich eine Bestätigung bekommen?|Can I get a confirmation?|Kann ich eine Bestätigung bekommen?|Can I get a confirmation?|Neutral request.
+Travel|Basic|Könnte ich eine Bestätigung bekommen?|Could I get a confirmation?|Könnte ich eine Bestätigung bekommen?|Could I get a confirmation?|More polite request.
+Travel|Basic|Ich nehme eine Bestätigung.|I will take a confirmation.|Ich nehme eine Bestätigung.|I will take a confirmation.|Choosing or ordering.
+Travel|Basic|Ich hätte lieber eine Bestätigung.|I would prefer a confirmation.|Ich hätte lieber eine Bestätigung.|I would prefer a confirmation.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Termin.|I would like an appointment.|Ich hätte gern einen Termin.|I would like an appointment.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Termin.|I need an appointment.|Ich brauche einen Termin.|I need an appointment.|Direct statement of need.
+Work and services|Basic|Ich suche einen Termin.|I am looking for an appointment.|Ich suche einen Termin.|I am looking for an appointment.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Termin.|I would like an appointment.|Ich möchte einen Termin.|I would like an appointment.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Termin?|Do you have an appointment?|Haben Sie einen Termin?|Do you have an appointment?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Termin?|Is there an appointment here?|Gibt es hier einen Termin?|Is there an appointment here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Termin bekommen?|Can I get an appointment?|Kann ich einen Termin bekommen?|Can I get an appointment?|Neutral request.
+Work and services|Basic|Könnte ich einen Termin bekommen?|Could I get an appointment?|Könnte ich einen Termin bekommen?|Could I get an appointment?|More polite request.
+Work and services|Basic|Ich nehme einen Termin.|I will take an appointment.|Ich nehme einen Termin.|I will take an appointment.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Termin.|I would prefer an appointment.|Ich hätte lieber einen Termin.|I would prefer an appointment.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Rechnung.|I would like an invoice.|Ich hätte gern eine Rechnung.|I would like an invoice.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Rechnung.|I need an invoice.|Ich brauche eine Rechnung.|I need an invoice.|Direct statement of need.
+Work and services|Basic|Ich suche eine Rechnung.|I am looking for an invoice.|Ich suche eine Rechnung.|I am looking for an invoice.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Rechnung.|I would like an invoice.|Ich möchte eine Rechnung.|I would like an invoice.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Rechnung?|Do you have an invoice?|Haben Sie eine Rechnung?|Do you have an invoice?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Rechnung?|Is there an invoice here?|Gibt es hier eine Rechnung?|Is there an invoice here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Rechnung bekommen?|Can I get an invoice?|Kann ich eine Rechnung bekommen?|Can I get an invoice?|Neutral request.
+Work and services|Basic|Könnte ich eine Rechnung bekommen?|Could I get an invoice?|Könnte ich eine Rechnung bekommen?|Could I get an invoice?|More polite request.
+Work and services|Basic|Ich nehme eine Rechnung.|I will take an invoice.|Ich nehme eine Rechnung.|I will take an invoice.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Rechnung.|I would prefer an invoice.|Ich hätte lieber eine Rechnung.|I would prefer an invoice.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Quittung.|I would like a receipt.|Ich hätte gern eine Quittung.|I would like a receipt.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Quittung.|I need a receipt.|Ich brauche eine Quittung.|I need a receipt.|Direct statement of need.
+Work and services|Basic|Ich suche eine Quittung.|I am looking for a receipt.|Ich suche eine Quittung.|I am looking for a receipt.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Quittung.|I would like a receipt.|Ich möchte eine Quittung.|I would like a receipt.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Quittung?|Do you have a receipt?|Haben Sie eine Quittung?|Do you have a receipt?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Quittung?|Is there a receipt here?|Gibt es hier eine Quittung?|Is there a receipt here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Quittung bekommen?|Can I get a receipt?|Kann ich eine Quittung bekommen?|Can I get a receipt?|Neutral request.
+Work and services|Basic|Könnte ich eine Quittung bekommen?|Could I get a receipt?|Könnte ich eine Quittung bekommen?|Could I get a receipt?|More polite request.
+Work and services|Basic|Ich nehme eine Quittung.|I will take a receipt.|Ich nehme eine Quittung.|I will take a receipt.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Quittung.|I would prefer a receipt.|Ich hätte lieber eine Quittung.|I would prefer a receipt.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Kopie.|I would like a copy.|Ich hätte gern eine Kopie.|I would like a copy.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Kopie.|I need a copy.|Ich brauche eine Kopie.|I need a copy.|Direct statement of need.
+Work and services|Basic|Ich suche eine Kopie.|I am looking for a copy.|Ich suche eine Kopie.|I am looking for a copy.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Kopie.|I would like a copy.|Ich möchte eine Kopie.|I would like a copy.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Kopie?|Do you have a copy?|Haben Sie eine Kopie?|Do you have a copy?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Kopie?|Is there a copy here?|Gibt es hier eine Kopie?|Is there a copy here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Kopie bekommen?|Can I get a copy?|Kann ich eine Kopie bekommen?|Can I get a copy?|Neutral request.
+Work and services|Basic|Könnte ich eine Kopie bekommen?|Could I get a copy?|Könnte ich eine Kopie bekommen?|Could I get a copy?|More polite request.
+Work and services|Basic|Ich nehme eine Kopie.|I will take a copy.|Ich nehme eine Kopie.|I will take a copy.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Kopie.|I would prefer a copy.|Ich hätte lieber eine Kopie.|I would prefer a copy.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Ausdruck.|I would like a printout.|Ich hätte gern einen Ausdruck.|I would like a printout.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Ausdruck.|I need a printout.|Ich brauche einen Ausdruck.|I need a printout.|Direct statement of need.
+Work and services|Basic|Ich suche einen Ausdruck.|I am looking for a printout.|Ich suche einen Ausdruck.|I am looking for a printout.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Ausdruck.|I would like a printout.|Ich möchte einen Ausdruck.|I would like a printout.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Ausdruck?|Do you have a printout?|Haben Sie einen Ausdruck?|Do you have a printout?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Ausdruck?|Is there a printout here?|Gibt es hier einen Ausdruck?|Is there a printout here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Ausdruck bekommen?|Can I get a printout?|Kann ich einen Ausdruck bekommen?|Can I get a printout?|Neutral request.
+Work and services|Basic|Könnte ich einen Ausdruck bekommen?|Could I get a printout?|Könnte ich einen Ausdruck bekommen?|Could I get a printout?|More polite request.
+Work and services|Basic|Ich nehme einen Ausdruck.|I will take a printout.|Ich nehme einen Ausdruck.|I will take a printout.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Ausdruck.|I would prefer a printout.|Ich hätte lieber einen Ausdruck.|I would prefer a printout.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Unterschrift.|I would like a signature.|Ich hätte gern eine Unterschrift.|I would like a signature.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Unterschrift.|I need a signature.|Ich brauche eine Unterschrift.|I need a signature.|Direct statement of need.
+Work and services|Basic|Ich suche eine Unterschrift.|I am looking for a signature.|Ich suche eine Unterschrift.|I am looking for a signature.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Unterschrift.|I would like a signature.|Ich möchte eine Unterschrift.|I would like a signature.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Unterschrift?|Do you have a signature?|Haben Sie eine Unterschrift?|Do you have a signature?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Unterschrift?|Is there a signature here?|Gibt es hier eine Unterschrift?|Is there a signature here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Unterschrift bekommen?|Can I get a signature?|Kann ich eine Unterschrift bekommen?|Can I get a signature?|Neutral request.
+Work and services|Basic|Könnte ich eine Unterschrift bekommen?|Could I get a signature?|Könnte ich eine Unterschrift bekommen?|Could I get a signature?|More polite request.
+Work and services|Basic|Ich nehme eine Unterschrift.|I will take a signature.|Ich nehme eine Unterschrift.|I will take a signature.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Unterschrift.|I would prefer a signature.|Ich hätte lieber eine Unterschrift.|I would prefer a signature.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Erklärung.|I would like an explanation.|Ich hätte gern eine Erklärung.|I would like an explanation.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Erklärung.|I need an explanation.|Ich brauche eine Erklärung.|I need an explanation.|Direct statement of need.
+Work and services|Basic|Ich suche eine Erklärung.|I am looking for an explanation.|Ich suche eine Erklärung.|I am looking for an explanation.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Erklärung.|I would like an explanation.|Ich möchte eine Erklärung.|I would like an explanation.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Erklärung?|Do you have an explanation?|Haben Sie eine Erklärung?|Do you have an explanation?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Erklärung?|Is there an explanation here?|Gibt es hier eine Erklärung?|Is there an explanation here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Erklärung bekommen?|Can I get an explanation?|Kann ich eine Erklärung bekommen?|Can I get an explanation?|Neutral request.
+Work and services|Basic|Könnte ich eine Erklärung bekommen?|Could I get an explanation?|Könnte ich eine Erklärung bekommen?|Could I get an explanation?|More polite request.
+Work and services|Basic|Ich nehme eine Erklärung.|I will take an explanation.|Ich nehme eine Erklärung.|I will take an explanation.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Erklärung.|I would prefer an explanation.|Ich hätte lieber eine Erklärung.|I would prefer an explanation.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Antwort.|I would like an answer.|Ich hätte gern eine Antwort.|I would like an answer.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Antwort.|I need an answer.|Ich brauche eine Antwort.|I need an answer.|Direct statement of need.
+Work and services|Basic|Ich suche eine Antwort.|I am looking for an answer.|Ich suche eine Antwort.|I am looking for an answer.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Antwort.|I would like an answer.|Ich möchte eine Antwort.|I would like an answer.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Antwort?|Do you have an answer?|Haben Sie eine Antwort?|Do you have an answer?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Antwort?|Is there an answer here?|Gibt es hier eine Antwort?|Is there an answer here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Antwort bekommen?|Can I get an answer?|Kann ich eine Antwort bekommen?|Can I get an answer?|Neutral request.
+Work and services|Basic|Könnte ich eine Antwort bekommen?|Could I get an answer?|Könnte ich eine Antwort bekommen?|Could I get an answer?|More polite request.
+Work and services|Basic|Ich nehme eine Antwort.|I will take an answer.|Ich nehme eine Antwort.|I will take an answer.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Antwort.|I would prefer an answer.|Ich hätte lieber eine Antwort.|I would prefer an answer.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Vorschlag.|I would like a suggestion.|Ich hätte gern einen Vorschlag.|I would like a suggestion.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Vorschlag.|I need a suggestion.|Ich brauche einen Vorschlag.|I need a suggestion.|Direct statement of need.
+Work and services|Basic|Ich suche einen Vorschlag.|I am looking for a suggestion.|Ich suche einen Vorschlag.|I am looking for a suggestion.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Vorschlag.|I would like a suggestion.|Ich möchte einen Vorschlag.|I would like a suggestion.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Vorschlag?|Do you have a suggestion?|Haben Sie einen Vorschlag?|Do you have a suggestion?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Vorschlag?|Is there a suggestion here?|Gibt es hier einen Vorschlag?|Is there a suggestion here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Vorschlag bekommen?|Can I get a suggestion?|Kann ich einen Vorschlag bekommen?|Can I get a suggestion?|Neutral request.
+Work and services|Basic|Könnte ich einen Vorschlag bekommen?|Could I get a suggestion?|Könnte ich einen Vorschlag bekommen?|Could I get a suggestion?|More polite request.
+Work and services|Basic|Ich nehme einen Vorschlag.|I will take a suggestion.|Ich nehme einen Vorschlag.|I will take a suggestion.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Vorschlag.|I would prefer a suggestion.|Ich hätte lieber einen Vorschlag.|I would prefer a suggestion.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Lösung.|I would like a solution.|Ich hätte gern eine Lösung.|I would like a solution.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Lösung.|I need a solution.|Ich brauche eine Lösung.|I need a solution.|Direct statement of need.
+Work and services|Basic|Ich suche eine Lösung.|I am looking for a solution.|Ich suche eine Lösung.|I am looking for a solution.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Lösung.|I would like a solution.|Ich möchte eine Lösung.|I would like a solution.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Lösung?|Do you have a solution?|Haben Sie eine Lösung?|Do you have a solution?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Lösung?|Is there a solution here?|Gibt es hier eine Lösung?|Is there a solution here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Lösung bekommen?|Can I get a solution?|Kann ich eine Lösung bekommen?|Can I get a solution?|Neutral request.
+Work and services|Basic|Könnte ich eine Lösung bekommen?|Could I get a solution?|Könnte ich eine Lösung bekommen?|Could I get a solution?|More polite request.
+Work and services|Basic|Ich nehme eine Lösung.|I will take a solution.|Ich nehme eine Lösung.|I will take a solution.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Lösung.|I would prefer a solution.|Ich hätte lieber eine Lösung.|I would prefer a solution.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Bericht.|I would like a report.|Ich hätte gern einen Bericht.|I would like a report.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Bericht.|I need a report.|Ich brauche einen Bericht.|I need a report.|Direct statement of need.
+Work and services|Basic|Ich suche einen Bericht.|I am looking for a report.|Ich suche einen Bericht.|I am looking for a report.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Bericht.|I would like a report.|Ich möchte einen Bericht.|I would like a report.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Bericht?|Do you have a report?|Haben Sie einen Bericht?|Do you have a report?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Bericht?|Is there a report here?|Gibt es hier einen Bericht?|Is there a report here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Bericht bekommen?|Can I get a report?|Kann ich einen Bericht bekommen?|Can I get a report?|Neutral request.
+Work and services|Basic|Könnte ich einen Bericht bekommen?|Could I get a report?|Könnte ich einen Bericht bekommen?|Could I get a report?|More polite request.
+Work and services|Basic|Ich nehme einen Bericht.|I will take a report.|Ich nehme einen Bericht.|I will take a report.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Bericht.|I would prefer a report.|Ich hätte lieber einen Bericht.|I would prefer a report.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Datei.|I would like a file.|Ich hätte gern eine Datei.|I would like a file.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Datei.|I need a file.|Ich brauche eine Datei.|I need a file.|Direct statement of need.
+Work and services|Basic|Ich suche eine Datei.|I am looking for a file.|Ich suche eine Datei.|I am looking for a file.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Datei.|I would like a file.|Ich möchte eine Datei.|I would like a file.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Datei?|Do you have a file?|Haben Sie eine Datei?|Do you have a file?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Datei?|Is there a file here?|Gibt es hier eine Datei?|Is there a file here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Datei bekommen?|Can I get a file?|Kann ich eine Datei bekommen?|Can I get a file?|Neutral request.
+Work and services|Basic|Könnte ich eine Datei bekommen?|Could I get a file?|Könnte ich eine Datei bekommen?|Could I get a file?|More polite request.
+Work and services|Basic|Ich nehme eine Datei.|I will take a file.|Ich nehme eine Datei.|I will take a file.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Datei.|I would prefer a file.|Ich hätte lieber eine Datei.|I would prefer a file.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Link.|I would like a link.|Ich hätte gern einen Link.|I would like a link.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Link.|I need a link.|Ich brauche einen Link.|I need a link.|Direct statement of need.
+Work and services|Basic|Ich suche einen Link.|I am looking for a link.|Ich suche einen Link.|I am looking for a link.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Link.|I would like a link.|Ich möchte einen Link.|I would like a link.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Link?|Do you have a link?|Haben Sie einen Link?|Do you have a link?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Link?|Is there a link here?|Gibt es hier einen Link?|Is there a link here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Link bekommen?|Can I get a link?|Kann ich einen Link bekommen?|Can I get a link?|Neutral request.
+Work and services|Basic|Könnte ich einen Link bekommen?|Could I get a link?|Könnte ich einen Link bekommen?|Could I get a link?|More polite request.
+Work and services|Basic|Ich nehme einen Link.|I will take a link.|Ich nehme einen Link.|I will take a link.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Link.|I would prefer a link.|Ich hätte lieber einen Link.|I would prefer a link.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Vorlage.|I would like a template.|Ich hätte gern eine Vorlage.|I would like a template.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Vorlage.|I need a template.|Ich brauche eine Vorlage.|I need a template.|Direct statement of need.
+Work and services|Basic|Ich suche eine Vorlage.|I am looking for a template.|Ich suche eine Vorlage.|I am looking for a template.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Vorlage.|I would like a template.|Ich möchte eine Vorlage.|I would like a template.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Vorlage?|Do you have a template?|Haben Sie eine Vorlage?|Do you have a template?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Vorlage?|Is there a template here?|Gibt es hier eine Vorlage?|Is there a template here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Vorlage bekommen?|Can I get a template?|Kann ich eine Vorlage bekommen?|Can I get a template?|Neutral request.
+Work and services|Basic|Könnte ich eine Vorlage bekommen?|Could I get a template?|Könnte ich eine Vorlage bekommen?|Could I get a template?|More polite request.
+Work and services|Basic|Ich nehme eine Vorlage.|I will take a template.|Ich nehme eine Vorlage.|I will take a template.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Vorlage.|I would prefer a template.|Ich hätte lieber eine Vorlage.|I would prefer a template.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Zugang.|I would like access.|Ich hätte gern einen Zugang.|I would like access.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Zugang.|I need access.|Ich brauche einen Zugang.|I need access.|Direct statement of need.
+Work and services|Basic|Ich suche einen Zugang.|I am looking for access.|Ich suche einen Zugang.|I am looking for access.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Zugang.|I would like access.|Ich möchte einen Zugang.|I would like access.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Zugang?|Do you have access?|Haben Sie einen Zugang?|Do you have access?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Zugang?|Is there access here?|Gibt es hier einen Zugang?|Is there access here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Zugang bekommen?|Can I get access?|Kann ich einen Zugang bekommen?|Can I get access?|Neutral request.
+Work and services|Basic|Könnte ich einen Zugang bekommen?|Could I get access?|Könnte ich einen Zugang bekommen?|Could I get access?|More polite request.
+Work and services|Basic|Ich nehme einen Zugang.|I will take access.|Ich nehme einen Zugang.|I will take access.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Zugang.|I would prefer access.|Ich hätte lieber einen Zugang.|I would prefer access.|Expressing a preference.
+Work and services|Basic|Ich hätte gern ein Passwort.|I would like a password.|Ich hätte gern ein Passwort.|I would like a password.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche ein Passwort.|I need a password.|Ich brauche ein Passwort.|I need a password.|Direct statement of need.
+Work and services|Basic|Ich suche ein Passwort.|I am looking for a password.|Ich suche ein Passwort.|I am looking for a password.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte ein Passwort.|I would like a password.|Ich möchte ein Passwort.|I would like a password.|Neutral polite request.
+Work and services|Basic|Haben Sie ein Passwort?|Do you have a password?|Haben Sie ein Passwort?|Do you have a password?|Formal question using Sie.
+Work and services|Basic|Gibt es hier ein Passwort?|Is there a password here?|Gibt es hier ein Passwort?|Is there a password here?|Asking about local availability.
+Work and services|Basic|Kann ich ein Passwort bekommen?|Can I get a password?|Kann ich ein Passwort bekommen?|Can I get a password?|Neutral request.
+Work and services|Basic|Könnte ich ein Passwort bekommen?|Could I get a password?|Könnte ich ein Passwort bekommen?|Could I get a password?|More polite request.
+Work and services|Basic|Ich nehme ein Passwort.|I will take a password.|Ich nehme ein Passwort.|I will take a password.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber ein Passwort.|I would prefer a password.|Ich hätte lieber ein Passwort.|I would prefer a password.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen neuen Ausweis.|I would like a new ID card.|Ich hätte gern einen neuen Ausweis.|I would like a new ID card.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen neuen Ausweis.|I need a new ID card.|Ich brauche einen neuen Ausweis.|I need a new ID card.|Direct statement of need.
+Work and services|Basic|Ich suche einen neuen Ausweis.|I am looking for a new ID card.|Ich suche einen neuen Ausweis.|I am looking for a new ID card.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen neuen Ausweis.|I would like a new ID card.|Ich möchte einen neuen Ausweis.|I would like a new ID card.|Neutral polite request.
+Work and services|Basic|Haben Sie einen neuen Ausweis?|Do you have a new ID card?|Haben Sie einen neuen Ausweis?|Do you have a new ID card?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen neuen Ausweis?|Is there a new ID card here?|Gibt es hier einen neuen Ausweis?|Is there a new ID card here?|Asking about local availability.
+Work and services|Basic|Kann ich einen neuen Ausweis bekommen?|Can I get a new ID card?|Kann ich einen neuen Ausweis bekommen?|Can I get a new ID card?|Neutral request.
+Work and services|Basic|Könnte ich einen neuen Ausweis bekommen?|Could I get a new ID card?|Könnte ich einen neuen Ausweis bekommen?|Could I get a new ID card?|More polite request.
+Work and services|Basic|Ich nehme einen neuen Ausweis.|I will take a new ID card.|Ich nehme einen neuen Ausweis.|I will take a new ID card.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen neuen Ausweis.|I would prefer a new ID card.|Ich hätte lieber einen neuen Ausweis.|I would prefer a new ID card.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Bescheinigung.|I would like a certificate.|Ich hätte gern eine Bescheinigung.|I would like a certificate.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Bescheinigung.|I need a certificate.|Ich brauche eine Bescheinigung.|I need a certificate.|Direct statement of need.
+Work and services|Basic|Ich suche eine Bescheinigung.|I am looking for a certificate.|Ich suche eine Bescheinigung.|I am looking for a certificate.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Bescheinigung.|I would like a certificate.|Ich möchte eine Bescheinigung.|I would like a certificate.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Bescheinigung?|Do you have a certificate?|Haben Sie eine Bescheinigung?|Do you have a certificate?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Bescheinigung?|Is there a certificate here?|Gibt es hier eine Bescheinigung?|Is there a certificate here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Bescheinigung bekommen?|Can I get a certificate?|Kann ich eine Bescheinigung bekommen?|Can I get a certificate?|Neutral request.
+Work and services|Basic|Könnte ich eine Bescheinigung bekommen?|Could I get a certificate?|Könnte ich eine Bescheinigung bekommen?|Could I get a certificate?|More polite request.
+Work and services|Basic|Ich nehme eine Bescheinigung.|I will take a certificate.|Ich nehme eine Bescheinigung.|I will take a certificate.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Bescheinigung.|I would prefer a certificate.|Ich hätte lieber eine Bescheinigung.|I would prefer a certificate.|Expressing a preference.
+Work and services|Basic|Ich hätte gern eine Genehmigung.|I would like a permit.|Ich hätte gern eine Genehmigung.|I would like a permit.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche eine Genehmigung.|I need a permit.|Ich brauche eine Genehmigung.|I need a permit.|Direct statement of need.
+Work and services|Basic|Ich suche eine Genehmigung.|I am looking for a permit.|Ich suche eine Genehmigung.|I am looking for a permit.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte eine Genehmigung.|I would like a permit.|Ich möchte eine Genehmigung.|I would like a permit.|Neutral polite request.
+Work and services|Basic|Haben Sie eine Genehmigung?|Do you have a permit?|Haben Sie eine Genehmigung?|Do you have a permit?|Formal question using Sie.
+Work and services|Basic|Gibt es hier eine Genehmigung?|Is there a permit here?|Gibt es hier eine Genehmigung?|Is there a permit here?|Asking about local availability.
+Work and services|Basic|Kann ich eine Genehmigung bekommen?|Can I get a permit?|Kann ich eine Genehmigung bekommen?|Can I get a permit?|Neutral request.
+Work and services|Basic|Könnte ich eine Genehmigung bekommen?|Could I get a permit?|Könnte ich eine Genehmigung bekommen?|Could I get a permit?|More polite request.
+Work and services|Basic|Ich nehme eine Genehmigung.|I will take a permit.|Ich nehme eine Genehmigung.|I will take a permit.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber eine Genehmigung.|I would prefer a permit.|Ich hätte lieber eine Genehmigung.|I would prefer a permit.|Expressing a preference.
+Work and services|Basic|Ich hätte gern einen Nachweis.|I would like proof.|Ich hätte gern einen Nachweis.|I would like proof.|Polite request; hätte gern takes the accusative.
+Work and services|Basic|Ich brauche einen Nachweis.|I need proof.|Ich brauche einen Nachweis.|I need proof.|Direct statement of need.
+Work and services|Basic|Ich suche einen Nachweis.|I am looking for proof.|Ich suche einen Nachweis.|I am looking for proof.|Useful when asking for help finding something.
+Work and services|Basic|Ich möchte einen Nachweis.|I would like proof.|Ich möchte einen Nachweis.|I would like proof.|Neutral polite request.
+Work and services|Basic|Haben Sie einen Nachweis?|Do you have proof?|Haben Sie einen Nachweis?|Do you have proof?|Formal question using Sie.
+Work and services|Basic|Gibt es hier einen Nachweis?|Is there proof here?|Gibt es hier einen Nachweis?|Is there proof here?|Asking about local availability.
+Work and services|Basic|Kann ich einen Nachweis bekommen?|Can I get proof?|Kann ich einen Nachweis bekommen?|Can I get proof?|Neutral request.
+Work and services|Basic|Könnte ich einen Nachweis bekommen?|Could I get proof?|Könnte ich einen Nachweis bekommen?|Could I get proof?|More polite request.
+Work and services|Basic|Ich nehme einen Nachweis.|I will take proof.|Ich nehme einen Nachweis.|I will take proof.|Choosing or ordering.
+Work and services|Basic|Ich hätte lieber einen Nachweis.|I would prefer proof.|Ich hätte lieber einen Nachweis.|I would prefer proof.|Expressing a preference.`;
+const data=raw.split('\n').map((s,id)=>{let [cat,level,de,en,ex,tr,note]=s.split('|');return{id,cat,level,de,en,ex,tr,note}});const $=id=>document.getElementById(id);let state;try{state=JSON.parse(localStorage.getItem('alltag-v1'))||{}}catch{state={}}state={known:[],saved:[],days:{},goal:10,...state};let page=0;let mode='library',idx=0,reveal=false,answered=false;const today=()=>new Date().toLocaleDateString('en-CA');function save(){try{localStorage.setItem('alltag-v1',JSON.stringify(state))}catch{} }function stats(){let n=(state.days[today()]||[]).length;$('stats').textContent=`${state.known.length} / ${data.length} learned · ${n} / ${state.goal} today`;$('progress').max=state.goal;$('progress').value=n}let audioToken=0;function stopAudio(){audioToken++;if(window.speechSynthesis)speechSynthesis.cancel()}function voices(){if(!window.speechSynthesis)return;let v=$('voice').value;$('voice').replaceChildren(new Option('Default German voice',''));speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith('de')).forEach(x=>$('voice').add(new Option(x.name+' · '+x.lang,x.voiceURI)));$('voice').value=v||''}if(window.speechSynthesis){voices();speechSynthesis.addEventListener('voiceschanged',voices)}function playQueue(items){stopAudio();if(!window.speechSynthesis){alert('Speech is unavailable in this browser.');return}let token=audioToken;let queue=$('repeat').checked?items.flatMap(t=>[t,t]):items;function next(){if(token!==audioToken||!queue.length)return;let u=new SpeechSynthesisUtterance(queue.shift());u.lang='de-DE';u.rate=Number($('speed').value);let v=speechSynthesis.getVoices().find(v=>v.voiceURI===$('voice').value)||speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('de'));if(v)u.voice=v;u.onend=next;u.onerror=()=>{if(token===audioToken)alert('Audio unavailable. Enable a German text-to-speech voice on your device.');};speechSynthesis.speak(u)}next()}function speak(t){playQueue([t])}function listenAll(){playQueue(filtered().slice(0,30).map(d=>d.de))}function mark(id,yes){state.known=state.known.filter(x=>x!==id);if(yes){state.known.push(id);let d=state.days[today()]||[];state.days[today()]=[...new Set([...d,id])]}save();stats()}function bookmark(id){state.saved=state.saved.includes(id)?state.saved.filter(x=>x!==id):[...state.saved,id];save();render()}function filtered(){let q=$('search').value.toLowerCase();return data.filter(d=>(!$('category').value||d.cat===$('category').value)&&(!$('level').value||d.level===$('level').value)&&Object.values(d).join(' ').toLowerCase().includes(q)&&(mode!=='saved'||state.saved.includes(d.id)))}function card(d){return `<article class="card"><div class="tag">${d.cat} · ${d.level}</div><h2>${d.de}</h2><strong>${d.en}</strong><p>${d.ex}<br><small>${d.tr}</small></p><p>${d.note}</p><div class="actions"><button onclick="speak(data[${d.id}].de)">🔊 Word</button><button onclick="speak(data[${d.id}].ex)">🔊 Example</button><button onclick="bookmark(${d.id})">${state.saved.includes(d.id)?'★ Saved':'☆ Save'}</button><button onclick="mark(${d.id},!state.known.includes(${d.id}));render()">${state.known.includes(d.id)?'✓ Learned':'Mark learned'}</button></div></article>`}function move(n){idx+=n;reveal=false;answered=false;render()}function render(){stats();document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));let list=filtered();$('count').textContent=`${list.length} entries`;if(!list.length){$('content').innerHTML='<p>No matching entries.</p>';return}if(mode==='library'||mode==='saved'){page=Math.min(page,Math.ceil(list.length/24)-1);$('content').innerHTML=list.slice(page*24,page*24+24).map(card).join('')+`<div class="actions"><button onclick="page=Math.max(0,page-1);render()">Previous page</button><span>${page+1} / ${Math.ceil(list.length/24)}</span><button onclick="page=Math.min(${Math.ceil(list.length/24)-1},page+1);render()">Next page</button></div>`;return}idx=(idx+list.length)%list.length;let d=list[idx];let controls=`<div class="actions"><button onclick="move(-1)">Previous</button><button onclick="move(1)">Next</button></div>`;if(mode==='review'){$('content').innerHTML=`<article class="card"><small>${idx+1} / ${list.length}</small><h2>${d.de}</h2><button onclick="speak(data[${d.id}].de)">🔊 Listen</button>${reveal?`<p>${d.en}</p><p>${d.ex}<br>${d.tr}</p><p>${d.note}</p><button onclick="mark(${d.id},false);move(1)">Still learning</button> <button class="primary" onclick="mark(${d.id},true);move(1)">I know it</button>`:'<p><button class="primary" onclick="reveal=true;render()">Reveal meaning</button></p>'}${controls}</article>`;return}let options=[d,...data.filter(x=>x.id!==d.id&&x.en!==d.en).sort((a,b)=>((a.id*31+d.id*17)%79)-((b.id*31+d.id*17)%79)).slice(0,3)].sort((a,b)=>((a.id*13)%17)-((b.id*13)%17));$('content').innerHTML=`<article class="card"><small>${idx+1} / ${list.length}</small><h2>${d.de}</h2><p>Choose the English meaning.</p>${options.map(x=>`<p><button class="choice" onclick="answer(${x.id},${d.id})">${x.en}</button></p>`).join('')}<p id="feedback"></p>${controls}</article>`}function answer(a,b){if(answered)return;answered=true;document.querySelectorAll('.choice').forEach(x=>x.disabled=true);$('feedback').textContent=(a===b?'Correct! ':'Not quite. ')+data[b].en+' — '+data[b].note;mark(b,a===b)}[...new Set(data.map(d=>d.cat))].forEach(c=>$('category').add(new Option(c,c)));$('goal').value=state.goal;$('goal').onchange=()=>{state.goal=Number($('goal').value);save();stats()};$('speed').oninput=()=>{$('speedLabel').textContent=$('speed').value+'×'};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;page=0;idx=0;reveal=false;answered=false;render()});['search','category','level'].forEach(id=>$(id).oninput=()=>{page=0;idx=0;reveal=false;answered=false;render()});render();
+</script></html>
